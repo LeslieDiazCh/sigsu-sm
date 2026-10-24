@@ -1,10 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <defs>
-    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#8B7BFF"/>
-      <stop offset="1" stop-color="#5B4BEA"/>
-    </linearGradient>
-  </defs>
-  <rect width="64" height="64" rx="18" fill="url(#g)"/>
-  <path d="M20 40c2.5 3 6.5 4.5 11.5 4.5 6.6 0 10.5-3 10.5-7.6 0-4.3-3.2-6-9.6-7.2-4.5-.9-6-1.7-6-3.4 0-1.8 1.8-3 4.9-3 3.1 0 5.4 1.1 6.9 3.1l4.4-3.7C40.3 19.6 36.6 18 31.5 18 25 18 21 21.2 21 25.8c0 4.5 3.3 6.2 9.4 7.3 4.7.9 6.1 1.6 6.1 3.4 0 1.9-1.9 3.1-5.2 3.1-3.6 0-6.4-1.3-8.2-3.6L20 40z" fill="#fff"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 112">
+  <path d="M50 4 C39 11 24 15 8 15 V52 C8 79 26 97 50 108 C74 97 92 79 92 52 V15 C76 15 61 11 50 4 Z" fill="#fff" stroke="#1B3358" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M50 12.5 C40.5 18.5 28 21.5 15 21.5 V52 C15 74.5 30 89.5 50 99.5 C70 89.5 85 74.5 85 52 V21.5 C72 21.5 59.5 18.5 50 12.5 Z" fill="none" stroke="#B8903F" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M68.7 62.7 L74.3 65.2 L71.0 73.2 L65.2 71.0 L60.0 76.2 L62.2 82.0 L54.2 85.3 L51.7 79.7 L44.3 79.7 L41.8 85.3 L33.8 82.0 L36.0 76.2 L30.8 71.0 L25.0 73.2 L21.7 65.2 L27.3 62.7 L27.3 55.3 L21.7 52.8 L25.0 44.8 L30.8 47.0 L36.0 41.8 L33.8 36.0 L41.8 32.7 L44.3 38.3 L51.7 38.3 L54.2 32.7 L62.2 36.0 L60.0 41.8 L65.2 47.0 L71.0 44.8 L74.3 52.8 L68.7 55.3 Z" fill="none" stroke="#1B3358" stroke-width="3.4" stroke-linejoin="round"/>
+  <circle cx="48" cy="59" r="13" fill="none" stroke="#1B3358" stroke-width="3.4"/>
+  <path d="M36 58 L46.5 68.5 L71 37" fill="none" stroke="#fff" stroke-width="11" stroke-linecap="butt" stroke-linejoin="miter"/>
+  <path d="M36 58 L46.5 68.5 L71 37" fill="none" stroke="#B8903F" stroke-width="6" stroke-linecap="butt" stroke-linejoin="miter"/>
 </svg>

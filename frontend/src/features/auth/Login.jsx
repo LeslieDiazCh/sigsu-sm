@@ -67,7 +67,7 @@ export function Login() {
   return (
     <div className="acceso__tarjeta">
       <div className="acceso__encabezado">
-        <h2>Bienvenido(a) de nuevo</h2>
+        <h2>Bienvenido(a)</h2>
       </div>
 
       <form className="formulario" onSubmit={enviar} noValidate>

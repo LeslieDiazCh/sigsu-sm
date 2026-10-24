@@ -1,5 +1,4 @@
 import { Outlet } from 'react-router-dom'
-import { Ilustracion3D } from '../../components/ui/Ilustracion3D'
 import { Marca } from '../../components/Marca'
 import '../../styles/acceso.css'
 
@@ -11,7 +10,7 @@ export function AccesoLayout() {
     <div className="acceso">
       <section className="acceso__hero">
         <div className="acceso__barra">
-          <Marca />
+          <Marca variante="blanco" />
         </div>
 
         <div className="acceso__mensaje">
@@ -28,8 +27,6 @@ export function AccesoLayout() {
             Registra. Sigue. <span>Resuelve.</span>
           </p>
         </div>
-
-        <Ilustracion3D className="acceso__ilustracion" />
 
         <footer className="acceso__pie">
           © {ANIO} UNMSM

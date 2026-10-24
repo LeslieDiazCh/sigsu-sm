@@ -1,0 +1,405 @@
+/*
+ * Pantallas de acceso (login, registro, recuperación).
+ * Composición inspirada en la referencia de panel inclinado, con la paleta violeta y efecto vidrio.
+ */
+.acceso {
+  position: relative;
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+  background:
+    radial-gradient(700px 420px at 12% 18%, rgba(139, 92, 246, 0.45), transparent 60%),
+    radial-gradient(600px 400px at 48% 92%, rgba(236, 72, 153, 0.28), transparent 60%),
+    linear-gradient(135deg, #17153B 0%, #241B5A 45%, #3B1D7A 100%);
+  overflow: hidden;
+  color: #fff;
+}
+
+/* Retícula sutil sobre el fondo oscuro */
+.acceso::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+  background-size: 44px 44px;
+  mask-image: radial-gradient(ellipse at 30% 40%, #000 30%, transparent 75%);
+  pointer-events: none;
+}
+
+.acceso__hero {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 40px clamp(28px, 5vw, 64px);
+  min-height: 100vh;
+}
+
+.acceso__barra {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.marca {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: inherit;
+  font-weight: 800;
+  font-size: 1.15rem;
+  letter-spacing: -0.01em;
+  text-decoration: none;
+}
+
+.marca:hover {
+  text-decoration: none;
+}
+
+.marca__logo {
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  display: grid;
+  place-items: center;
+  background: var(--grad-primario);
+  color: #fff;
+  font-weight: 900;
+  box-shadow: 0 6px 16px rgba(109, 93, 252, 0.45);
+}
+
+.marca__sufijo {
+  color: var(--lila);
+}
+
+.acceso__mensaje {
+  margin: auto 0;
+  max-width: 560px;
+  padding: 48px 0;
+}
+
+.acceso__titulo {
+  color: #fff;
+  font-size: var(--texto-hero);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 1.05;
+}
+
+.acceso__texto {
+  margin-top: 20px;
+  color: rgba(255, 255, 255, 0.72);
+  font-size: var(--texto-l);
+  line-height: 1.6;
+  max-width: 460px;
+}
+
+.acceso__lema {
+  margin-top: 28px;
+  font-size: clamp(1.25rem, 2vw, 1.6rem);
+  font-weight: 800;
+  color: var(--lila);
+  letter-spacing: -0.01em;
+}
+
+.acceso__lema span {
+  color: #fff;
+  text-decoration: underline;
+  text-decoration-color: #A78BFA;
+  text-decoration-thickness: 3px;
+  text-underline-offset: 6px;
+}
+
+.acceso__ilustracion {
+  position: absolute;
+  right: 10%;
+  bottom: 11%;
+  width: min(36%, 320px);
+  filter: drop-shadow(0 30px 40px rgba(0, 0, 0, 0.35));
+  animation: flotar 6s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes flotar {
+  50% {
+    transform: translateY(-12px);
+  }
+}
+
+.acceso__pie {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  font-size: var(--texto-xs);
+  color: rgba(255, 255, 255, 0.55);
+}
+
+/* Escritorio: el marco queda fijo y solo el panel del formulario se desplaza */
+@media (min-width: 921px) {
+  .acceso {
+    height: 100vh;
+  }
+
+  .acceso__panel {
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255, 255, 255, 0.35) transparent;
+  }
+
+  .acceso__panel > * {
+    margin: auto 0;
+  }
+}
+
+.acceso__acciones {
+  display: flex;
+  gap: 12px;
+}
+
+.acceso__acciones .btn--secundario {
+  flex: none;
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.4);
+  color: #fff;
+}
+
+.acceso__acciones .btn--secundario:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.24);
+}
+
+/* Indicador de pasos sobre el panel violeta */
+.acceso .pasos {
+  margin-bottom: 20px;
+}
+
+.acceso .pasos__item {
+  color: rgba(255, 255, 255, 0.65);
+}
+
+.acceso .pasos__item--actual,
+.acceso .pasos__item--hecho {
+  color: #fff;
+}
+
+.acceso .pasos__numero {
+  background: transparent;
+  border-color: rgba(255, 255, 255, 0.5);
+  color: inherit;
+}
+
+.acceso .pasos__item--actual .pasos__numero {
+  background: #fff;
+  border-color: #fff;
+  color: var(--primario-700);
+  box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.25);
+}
+
+.acceso .pasos__item--hecho .pasos__numero {
+  background: rgba(255, 255, 255, 0.25);
+  border-color: #fff;
+  color: #fff;
+}
+
+.acceso .pasos__item::after {
+  background: rgba(255, 255, 255, 0.35);
+}
+
+/* Panel violeta inclinado con la tarjeta de vidrio */
+.acceso__panel {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-left: -14%;
+  padding: 40px clamp(24px, 4vw, 56px) 40px calc(14% + clamp(24px, 4vw, 56px));
+  background:
+    radial-gradient(500px 300px at 85% 10%, rgba(255, 255, 255, 0.18), transparent 60%),
+    linear-gradient(160deg, #8B7BFF 0%, #6D5DFC 45%, #5140D8 100%);
+  clip-path: polygon(16% 0, 100% 0, 100% 100%, 0 100%);
+}
+
+/* Línea de acento vertical (detalle de la referencia) */
+.acceso__panel::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 12%;
+  width: 3px;
+  height: 84px;
+  border-radius: 0 0 3px 3px;
+  background: rgba(255, 255, 255, 0.75);
+}
+
+.acceso__tarjeta {
+  width: min(420px, 100%);
+  padding: 32px;
+  border-radius: var(--radio-xl);
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  backdrop-filter: blur(16px) saturate(140%);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  box-shadow: 0 30px 60px rgba(30, 27, 75, 0.25);
+}
+
+.acceso__tarjeta--ancha {
+  width: min(520px, 100%);
+}
+
+.acceso__encabezado {
+  margin-bottom: 24px;
+}
+
+.acceso__encabezado h2 {
+  color: #fff;
+  font-size: var(--texto-xl);
+  font-weight: 800;
+  line-height: 1.3;
+}
+
+.acceso__encabezado p {
+  margin-top: 6px;
+  color: rgba(255, 255, 255, 0.8);
+  font-size: var(--texto-s);
+}
+
+/* Campos sobre el panel violeta: etiqueta blanca y entrada blanca sólida (nítida) */
+.acceso .campo__etiqueta {
+  color: rgba(255, 255, 255, 0.92);
+}
+
+.acceso .campo__ayuda {
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.acceso .campo__error {
+  color: #FFE4E6;
+  background: rgba(127, 29, 29, 0.35);
+  padding: 6px 10px;
+  border-radius: 8px;
+}
+
+.acceso .entrada {
+  border-color: transparent;
+  box-shadow: 0 4px 14px rgba(30, 27, 75, 0.18);
+}
+
+.acceso .entrada:focus {
+  border-color: #fff;
+  box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.35);
+}
+
+.acceso .entrada[aria-invalid='true'] {
+  border-color: #FCA5A5;
+}
+
+.acceso :focus-visible {
+  outline-color: rgba(255, 255, 255, 0.85);
+}
+
+.btn--acceso {
+  background: #fff;
+  color: var(--primario-700);
+  box-shadow: 0 10px 24px rgba(30, 27, 75, 0.25);
+}
+
+.btn--acceso:hover:not(:disabled) {
+  background: #F5F3FF;
+}
+
+.acceso__enlaces {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 18px;
+  font-size: var(--texto-s);
+}
+
+.acceso a {
+  color: #fff;
+  text-decoration: underline;
+  text-decoration-color: rgba(255, 255, 255, 0.45);
+  text-underline-offset: 3px;
+}
+
+.acceso a:hover {
+  text-decoration-color: #fff;
+}
+
+.acceso a.marca {
+  text-decoration: none;
+}
+
+.acceso .campo__obligatorio {
+  color: #FBCFE8;
+}
+
+.acceso__legal {
+  margin-top: 18px;
+  font-size: var(--texto-xs);
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.acceso .alerta {
+  border: 0;
+}
+
+.acceso .casilla {
+  background: rgba(255, 255, 255, 0.95);
+}
+
+/* Celular: el contenido se reorganiza, no solo se reduce */
+@media (max-width: 920px) {
+  .acceso {
+    grid-template-columns: 1fr;
+  }
+
+  .acceso__hero {
+    min-height: auto;
+    padding: 24px 20px 56px;
+  }
+
+  .acceso__mensaje {
+    padding: 28px 0 0;
+  }
+
+  .acceso__texto,
+  .acceso__pie,
+  .acceso__ilustracion {
+    display: none;
+  }
+
+  .acceso__panel {
+    margin: -32px 0 0;
+    padding: 28px 16px 40px;
+    clip-path: none;
+    border-radius: 28px 28px 0 0;
+    align-items: flex-start;
+  }
+
+  .acceso__panel::before {
+    display: none;
+  }
+
+  .acceso__tarjeta {
+    padding: 24px 20px;
+  }
+}
+
+/* Sin soporte de desenfoque o con transparencia reducida: fondo sólido */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .acceso__tarjeta {
+    background: rgba(76, 59, 214, 0.55);
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .acceso__tarjeta {
+    background: #5B4BEA;
+    backdrop-filter: none;
+  }
+}

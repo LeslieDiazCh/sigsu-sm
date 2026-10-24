@@ -1,0 +1,31 @@
+# Entorno de desarrollo: base de datos y buzón de correo de prueba.
+# Uso: docker compose up -d   (lee las variables de .env)
+services:
+  mysql:
+    image: mysql:8.4
+    container_name: sigsu-mysql
+    environment:
+      MYSQL_DATABASE: ${DB_NAME}
+      MYSQL_USER: ${DB_USER}
+      MYSQL_PASSWORD: ${DB_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+      TZ: America/Lima
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_0900_ai_ci"]
+    ports:
+      - "${DB_PORT}:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      retries: 10
+
+  mailpit:
+    image: axllent/mailpit:v1.27
+    container_name: sigsu-mailpit
+    ports:
+      - "1025:1025"   # SMTP
+      - "8025:8025"   # bandeja web: http://localhost:8025
+
+volumes:
+  mysql-data:

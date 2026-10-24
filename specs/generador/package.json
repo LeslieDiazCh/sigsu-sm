@@ -1,0 +1,17 @@
+{
+  "name": "sigsu-generador-specs",
+  "private": true,
+  "type": "module",
+  "description": "Genera los documentos de especificación (docx) y los escenarios BDD (.feature) desde datos.mjs",
+  "scripts": {
+    "figuras": "python figuras.py",
+    "generar": "node generar.mjs && node generar-proyecto.mjs",
+    "capturas": "node capturas.mjs"
+  },
+  "dependencies": {
+    "docx": "^9.14.0"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.56.1"
+  }
+}

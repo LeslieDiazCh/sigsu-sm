@@ -1,0 +1,86 @@
+{
+  "tema": "Gestión integral de servicios universitarios",
+  "epicas": [
+    {
+      "id": "EP-01",
+      "nombre": "Acceso y cuentas",
+      "historias": [
+        "HU-01",
+        "HU-02",
+        "HU-03",
+        "HU-04",
+        "HU-05",
+        "HU-06"
+      ],
+      "puntos": 15
+    },
+    {
+      "id": "EP-02",
+      "nombre": "Registro de solicitudes",
+      "historias": [
+        "HU-07",
+        "HU-08",
+        "HU-09",
+        "HU-10",
+        "HU-11",
+        "HU-12"
+      ],
+      "puntos": 24
+    },
+    {
+      "id": "EP-03",
+      "nombre": "Gestión y atención de solicitudes",
+      "historias": [
+        "HU-13",
+        "HU-14",
+        "HU-15",
+        "HU-16",
+        "HU-17",
+        "HU-18",
+        "HU-19",
+        "HU-20",
+        "HU-21",
+        "HU-22",
+        "HU-23"
+      ],
+      "puntos": 29
+    },
+    {
+      "id": "EP-04",
+      "nombre": "Comunicación y avisos",
+      "historias": [
+        "HU-24",
+        "HU-25",
+        "HU-26"
+      ],
+      "puntos": 8
+    },
+    {
+      "id": "EP-05",
+      "nombre": "Indicadores y supervisión",
+      "historias": [
+        "HU-27",
+        "HU-28",
+        "HU-29",
+        "HU-30"
+      ],
+      "puntos": 12
+    },
+    {
+      "id": "EP-06",
+      "nombre": "Administración del sistema",
+      "historias": [
+        "HU-31",
+        "HU-32",
+        "HU-33",
+        "HU-34",
+        "HU-35",
+        "HU-36",
+        "HU-37",
+        "HU-38",
+        "HU-39"
+      ],
+      "puntos": 20
+    }
+  ]
+}

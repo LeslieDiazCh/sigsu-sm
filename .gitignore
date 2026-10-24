@@ -1,0 +1,26 @@
+# Secretos y datos locales
+.env
+data/
+
+# Material anterior (no forma parte de este desarrollo)
+documentacion/
+
+# Dependencias y builds
+node_modules/
+frontend/dist/
+backend/target/
+
+# Material del curso (no se redistribuye)
+/*.pdf
+
+# Herramientas locales
+.github/modernize/
+.claude/settings.local.json
+*.log
+
+# IDE y sistema
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db

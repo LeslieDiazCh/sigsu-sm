@@ -1,0 +1,112 @@
+/*
+ * SIGSU-SM · Tokens de diseño
+ * Todos los colores, sombras y radios viven aquí: el modo oscuro será solo otro juego de estos valores.
+ * Referencias: elementos de "Jiron", fondo lavanda con brillo (ref. 2), sidebar de vidrio (ref. 3),
+ * tipografía y tarjetas blancas nítidas (ref. 4).
+ */
+:root {
+  /* Tipografía */
+  --fuente: 'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --texto-xs: 0.75rem;
+  --texto-s: 0.8125rem;
+  --texto-m: 0.9375rem;
+  --texto-l: 1.0625rem;
+  --texto-xl: 1.375rem;
+  --texto-2xl: 1.75rem;
+  --texto-3xl: 2.25rem;
+  --texto-hero: clamp(2.25rem, 4.2vw, 3.6rem);
+
+  /* Marca */
+  --primario: #6D5DFC;
+  --primario-600: #5B4BEA;
+  --primario-700: #4C3BD6;
+  --primario-suave: #EEEBFF;
+  --primario-borde: #D9D3FF;
+  --lila: #C4B5FD;
+  --profundo: #1E1B4B;
+  --profundo-2: #2E2A6B;
+
+  /* Texto */
+  --tinta: #1C1A33;
+  --tinta-2: #4B4867;
+  --tinta-3: #6E6A8C;     /* mínimo AA sobre blanco */
+  --tinta-inversa: #FFFFFF;
+
+  /* Superficies */
+  --superficie: #FFFFFF;
+  --superficie-2: #FAF9FF;
+  --linea: #ECE9F7;
+  --linea-fuerte: #DCD7F0;
+  --fondo-base: #F3F0FF;
+
+  /* Vidrio (sidebar y barra superior) */
+  --vidrio: rgba(255, 255, 255, 0.55);
+  --vidrio-fuerte: rgba(255, 255, 255, 0.72);
+  --vidrio-borde: rgba(255, 255, 255, 0.8);
+  --vidrio-blur: 22px;
+
+  /* Sombras: amplias y suaves, tono violeta */
+  --sombra-1: 0 1px 2px rgba(30, 27, 75, 0.04), 0 6px 18px rgba(76, 59, 214, 0.06);
+  --sombra-2: 0 2px 4px rgba(30, 27, 75, 0.04), 0 16px 40px rgba(76, 59, 214, 0.1);
+  --sombra-3: 0 24px 60px rgba(30, 27, 75, 0.18);
+  --sombra-boton: 0 8px 20px rgba(109, 93, 252, 0.35);
+
+  /* Radios */
+  --radio-s: 10px;
+  --radio-m: 14px;
+  --radio-l: 20px;
+  --radio-xl: 28px;
+  --radio-pildora: 999px;
+
+  /* Espacios */
+  --e-1: 4px;
+  --e-2: 8px;
+  --e-3: 12px;
+  --e-4: 16px;
+  --e-5: 20px;
+  --e-6: 24px;
+  --e-8: 32px;
+  --e-10: 40px;
+
+  /* Semánticos */
+  --exito: #0E9F6E;
+  --exito-suave: #E3F8EF;
+  --alerta: #C2410C;
+  --alerta-suave: #FFF1E6;
+  --error: #DC2626;
+  --error-suave: #FDECEC;
+  --info: #2563EB;
+  --info-suave: #E8F0FE;
+
+  /* Los 6 estados (color + icono + texto; nunca solo color) */
+  --estado-registrada: #64748B;
+  --estado-registrada-suave: #EEF1F6;
+  --estado-evaluacion: #D97706;
+  --estado-evaluacion-suave: #FEF3E2;
+  --estado-asignada: #2563EB;
+  --estado-asignada-suave: #E8F0FE;
+  --estado-atencion: #7C3AED;
+  --estado-atencion-suave: #F1EAFE;
+  --estado-resuelta: #059669;
+  --estado-resuelta-suave: #E3F8EF;
+  --estado-cerrada: #334155;
+  --estado-cerrada-suave: #ECEEF2;
+
+  /* Degradados de tarjetas (estilo Jiron) */
+  --grad-violeta: linear-gradient(135deg, #A78BFA 0%, #7C3AED 100%);
+  --grad-azul: linear-gradient(135deg, #60A5FA 0%, #6366F1 100%);
+  --grad-ambar: linear-gradient(135deg, #FBBF24 0%, #F97316 100%);
+  --grad-rosa: linear-gradient(135deg, #F472B6 0%, #EC4899 100%);
+  --grad-menta: linear-gradient(135deg, #34D399 0%, #0EA5E9 100%);
+  --grad-primario: linear-gradient(135deg, #8B7BFF 0%, #6D5DFC 55%, #5B4BEA 100%);
+
+  /* Movimiento */
+  --transicion: 180ms cubic-bezier(0.2, 0.7, 0.2, 1);
+
+  /* Capas */
+  --z-sidebar: 20;
+  --z-barra: 30;
+  --z-panel: 40;
+  --z-modal: 60;
+  --z-toast: 80;
+}

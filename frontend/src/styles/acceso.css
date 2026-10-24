@@ -7,25 +7,15 @@
   min-height: 100vh;
   display: grid;
   grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+  /* Foto del campus bajo un velo índigo: da el tono académico sin perder la paleta */
   background:
-    radial-gradient(700px 420px at 12% 18%, rgba(139, 92, 246, 0.45), transparent 60%),
-    radial-gradient(600px 400px at 48% 92%, rgba(236, 72, 153, 0.28), transparent 60%),
-    linear-gradient(135deg, #17153B 0%, #241B5A 45%, #3B1D7A 100%);
+    radial-gradient(700px 420px at 12% 18%, rgba(139, 92, 246, 0.28), transparent 60%),
+    linear-gradient(180deg, rgba(15, 13, 38, 0.55) 0%, rgba(15, 13, 38, 0) 35%, rgba(15, 13, 38, 0.6) 100%),
+    linear-gradient(100deg, rgba(17, 15, 44, 0.9) 0%, rgba(23, 20, 58, 0.8) 45%, rgba(36, 27, 90, 0.72) 100%),
+    url('../assets/campus-san-marcos.webp') 30% center / cover no-repeat,
+    #17153B;
   overflow: hidden;
   color: #fff;
-}
-
-/* Retícula sutil sobre el fondo oscuro */
-.acceso::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background-image:
-    linear-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
-  background-size: 44px 44px;
-  mask-image: radial-gradient(ellipse at 30% 40%, #000 30%, transparent 75%);
-  pointer-events: none;
 }
 
 .acceso__hero {
@@ -60,15 +50,10 @@
 }
 
 .marca__logo {
-  width: 36px;
-  height: 36px;
-  border-radius: 11px;
-  display: grid;
-  place-items: center;
-  background: var(--grad-primario);
-  color: #fff;
-  font-weight: 900;
-  box-shadow: 0 6px 16px rgba(109, 93, 252, 0.45);
+  width: 38px;
+  height: 43px;
+  flex: none;
+  filter: drop-shadow(0 4px 10px rgba(15, 13, 38, 0.3));
 }
 
 .marca__sufijo {
@@ -111,22 +96,6 @@
   text-decoration-color: #A78BFA;
   text-decoration-thickness: 3px;
   text-underline-offset: 6px;
-}
-
-.acceso__ilustracion {
-  position: absolute;
-  right: 10%;
-  bottom: 11%;
-  width: min(36%, 320px);
-  filter: drop-shadow(0 30px 40px rgba(0, 0, 0, 0.35));
-  animation: flotar 6s ease-in-out infinite;
-  pointer-events: none;
-}
-
-@keyframes flotar {
-  50% {
-    transform: translateY(-12px);
-  }
 }
 
 .acceso__pie {
@@ -368,8 +337,7 @@
   }
 
   .acceso__texto,
-  .acceso__pie,
-  .acceso__ilustracion {
+  .acceso__pie {
     display: none;
   }
 

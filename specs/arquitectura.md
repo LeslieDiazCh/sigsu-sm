@@ -216,6 +216,19 @@ Códigos HTTP: 200, 201 (con `Location`), 204, 400 (validación), 401, 403, 404 
 | Prueba | Pipeline de CI | Testcontainers | Simulado |
 | Producción | Imágenes Docker en la nube | MySQL administrado | SMTP real |
 
+### 10.1 Plataforma de despliegue (decisión aprobada)
+
+| Pieza | Servicio | Motivo |
+| --- | --- | --- |
+| Frontend | Vercel (`*.vercel.app`, link oficial) | Gratis, despliegue automático desde GitHub, HTTPS incluido |
+| Backend | Render, servicio web con la imagen Docker | Gratis y sin tarjeta; se suspende tras 15 min sin uso (la primera carga tarda unos 50 s) |
+| Base de datos | Aiven for MySQL (plan gratuito) | MySQL administrado compatible con Flyway |
+| Correo | Brevo SMTP (300 correos al día) | Correos reales a las cuentas @unmsm.edu.pe |
+
+Vercel reenvía `/api/*` al backend (rewrite). Así navegador, frontend y API comparten el mismo origen y la cookie de sesión
+mantiene `SameSite=Strict` sin abrir CORS. Los secretos (JWT, base de datos, SMTP) se configuran en los paneles de Render
+y de Aiven, nunca en el repositorio.
+
 ## 11. Fases de construcción
 
 Ordenadas para tener cuanto antes el flujo de punta a punta que pide el enunciado (login → registrar → guardar en MySQL → consultar → cambiar estado). Cada fase termina con algo que funciona y se puede mostrar.

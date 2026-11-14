@@ -8,6 +8,7 @@ documentacion/
 # Dependencias y builds
 node_modules/
 frontend/dist/
+frontend/coverage/
 backend/target/
 
 # Material del curso (no se redistribuye)

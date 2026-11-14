@@ -1,7 +1,7 @@
 // Genera la documentación del proyecto (Fase I) en specs/documentos/PRY-*.docx.
 // Las figuras salen de figuras.py y las capturas de capturas.mjs. Uso: npm run generar
 import { existsSync } from 'node:fs'
-import { dirname, join } from 'node:path'
+import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { ANCHO, ANCHO_H, campo, espacio, guardarDocx, h1, h2, imagen, lista, p, pieFigura, portada, t, tabla } from './formato.mjs'
 import { epicas, historias } from './datos-historias.mjs'
@@ -16,7 +16,7 @@ const guardar = (nombre, hijos, horizontal) => guardarDocx(join(DOCS, nombre), h
 // =====================================================================================
 // PRY-01 Documento del proyecto
 // =====================================================================================
-const problemas = [
+export const problemas = [
   ['Pérdida o duplicación de solicitudes', 'Pedidos por correo, llamadas o formularios sueltos se olvidan o se repiten.', 'Canal único de registro, código SOL-AAAA-NNNNNN y aviso de posible duplicado.'],
   ['Falta de seguimiento', 'El solicitante no sabe en qué va su pedido y debe preguntar varias veces.', 'Estado siempre visible, línea de tiempo y notificaciones en cada cambio.'],
   ['Ausencia de trazabilidad', 'No queda registro de quién hizo qué ni cuándo.', 'Historial de cada transición con usuario, fecha, hora y motivo; auditoría administrativa.'],
@@ -26,7 +26,7 @@ const problemas = [
   ['Falta de indicadores para la toma de decisiones', 'Las decisiones se toman sin datos.', 'Dashboard con los 9 indicadores del enunciado y carga del equipo.'],
 ]
 
-const objetivosEspecificos = [
+export const objetivosEspecificos = [
   'Implementar el acceso seguro con correo institucional, verificación de correo, recuperación de contraseña y cuatro roles con permisos distintos.',
   'Permitir registrar solicitudes y consultas con los 11 datos del enunciado, ubicación exacta, evidencias y un código único.',
   'Gestionar el ciclo de los 6 estados con un responsable por cada paso y trazabilidad completa.',
@@ -36,7 +36,7 @@ const objetivosEspecificos = [
   'Construir, probar, asegurar, desplegar y monitorear la aplicación con prácticas de ingeniería de software (especificación, Git, Docker, CI/CD, pruebas automatizadas, OWASP y observabilidad).',
 ]
 
-const actores = [
+export const actores = [
   ['Solicitante', 'Humano', 'Estudiante, docente o personal administrativo de la universidad.', 'Registrar un problema rápido y saber en qué va.', 'Ocasional; principalmente celular'],
   ['Técnico', 'Humano', 'Personal que atiende las solicitudes de su área.', 'Saber qué atender primero y dejar constancia de la solución.', 'Diario; celular y computadora'],
   ['Supervisor', 'Humano', 'Responsable de una o más áreas.', 'Evaluar, priorizar, asignar y medir el servicio.', 'Diario; computadora'],
@@ -45,13 +45,13 @@ const actores = [
   ['Tareas programadas', 'Sistema interno', 'Proceso que cierra las solicitudes resueltas sin respuesta y avisa vencimientos.', 'Ejecutarse periódicamente sin intervención.', 'Cada 5 a 10 minutos'],
 ]
 
-const personas = [
+export const personas = [
   ['Valeria, estudiante de Sistemas (20 años)', 'Usa casi siempre el celular y tiene poco tiempo entre clases.', 'Reportar que el proyector del aula no enciende y enterarse cuando lo arreglen.', 'Formularios largos, no saber si alguien leyó su pedido.'],
   ['Luis, técnico de mantenimiento (38 años)', 'Recorre los pabellones durante el día con el celular.', 'Ver qué vence primero y registrar la solución en el lugar.', 'Pedidos sin ubicación exacta, llamadas para preguntar el avance.'],
   ['Carmen, supervisora de infraestructura (45 años)', 'Trabaja en computadora y responde a la dirección.', 'Repartir el trabajo con justicia y mostrar tiempos de atención.', 'No saber cuántas solicitudes están vencidas ni quién está sobrecargado.'],
 ]
 
-const incluye = [
+export const incluye = [
   'Autenticación con correo institucional, verificación de correo, recuperación de contraseña, sesión con JWT y cuatro roles.',
   'Registro de solicitudes y consultas con categoría, ubicación en cascada, descripción, evidencias y código único.',
   'Flujo de los 6 estados del enunciado con evaluación, asignación, atención, solución, confirmación y cierre.',
@@ -62,7 +62,7 @@ const incluye = [
   'Pruebas automatizadas, contenedores Docker, pipeline CI/CD, despliegue en la nube y observabilidad (Fases III y IV).',
 ]
 
-const noIncluye = [
+export const noIncluye = [
   'Integración con los sistemas académicos o de matrícula de la universidad.',
   'Aplicación móvil nativa (la aplicación web se adapta al celular).',
   'Pagos en línea o trámites con costo.',
@@ -71,19 +71,19 @@ const noIncluye = [
   'Inventario de equipos y gestión de repuestos.',
 ]
 
-const supuestos = [
+export const supuestos = [
   'La universidad dispone de correos institucionales con dominio @unmsm.edu.pe para todos los usuarios.',
   'Cada categoría de servicio tiene un área responsable con al menos un supervisor y un técnico.',
   'Los usuarios cuentan con un navegador actualizado en computadora o celular.',
 ]
 
-const restricciones = [
+export const restricciones = [
   'Tecnologías fijadas por el enunciado: React, Spring Boot, MySQL y API REST.',
   'Duración de 16 semanas, con presentación parcial en la semana 10 y final en la semana 16.',
   'Uso de herramientas y servicios gratuitos o con licencia académica.',
 ]
 
-const rf = [
+export const rf = [
   ['RF-01', 'Iniciar sesión con correo institucional y contraseña, con bloqueo tras 3 intentos fallidos.', 'HU-01'],
   ['RF-02', 'Crear cuenta de solicitante y verificar el correo antes del primer ingreso.', 'HU-02, HU-03'],
   ['RF-03', 'Recuperar y cambiar la contraseña; obligar el cambio de una contraseña temporal.', 'HU-04, HU-06'],
@@ -107,7 +107,7 @@ const rf = [
   ['RF-21', 'Registrar y consultar la auditoría de acciones e ingresos.', 'HU-39'],
 ]
 
-const rnf = [
+export const rnf = [
   ['RNF-01', 'Seguridad', 'Contraseñas con BCrypt; JWT en cookie HttpOnly, Secure y SameSite; autorización por rol y por propiedad en cada endpoint; validación en cliente y servidor; secretos solo en variables de entorno; prácticas OWASP Top 10.'],
   ['RNF-02', 'Usabilidad', 'Registrar una solicitud en tres pasos y menos de un minuto; mensajes de error que indican qué pasó y cómo resolverlo; estados de carga, vacío y error en todas las vistas.'],
   ['RNF-03', 'Accesibilidad', 'Contraste AA, uso completo con teclado, foco visible, etiquetas asociadas y significado que no depende solo del color.'],
@@ -120,7 +120,7 @@ const rnf = [
   ['RNF-10', 'Portabilidad', 'Ejecución en contenedores Docker con configuración por variables de entorno para desarrollo, prueba y producción.'],
 ]
 
-const componentes = [
+export const componentes = [
   ['Frontend', 'React 19, Vite, React Router, CSS propio', 'Interfaz web responsive por rol'],
   ['API REST', 'Spring Boot 4.1, Spring Security, Bean Validation', 'Reglas de negocio, seguridad y servicios'],
   ['Base de datos', 'MySQL 8 con Flyway', 'Persistencia y relaciones'],
@@ -130,7 +130,7 @@ const componentes = [
   ['Observabilidad', 'Actuator, Micrometer, Prometheus, OpenTelemetry', 'Logs, métricas y trazas'],
 ]
 
-const riesgos = [
+export const riesgos = [
   ['Retraso por la curva de aprendizaje de Spring Boot 4 y React 19', 'Media', 'Alto', 'Arquitectura modular con convenciones únicas; construcción por fases con entregables funcionales.'],
   ['Errores de seguridad en autenticación y permisos', 'Media', 'Alto', 'Autorización en el servidor por rol y por propiedad; pruebas de los escenarios de acceso; revisión OWASP.'],
   ['Pérdida de datos o cambios de esquema incompatibles', 'Baja', 'Alto', 'Migraciones versionadas con Flyway y respaldos de la base de datos.'],
@@ -139,7 +139,7 @@ const riesgos = [
   ['Falta de disponibilidad del servicio de correo', 'Baja', 'Bajo', 'Envío asíncrono que no bloquea la operación; las notificaciones en la aplicación siguen funcionando.'],
 ]
 
-const reglasIA = [
+export const reglasIA = [
   'La IA propone; la responsable del proyecto analiza, valida, prueba y decide qué se usa.',
   'Todo código generado se compila, se prueba con los escenarios de su historia y se revisa antes de integrarse.',
   'No se comparten con la IA contraseñas, claves ni datos personales reales.',
@@ -540,9 +540,9 @@ async function pry05() {
 // =====================================================================================
 // PRY-06 Registro de uso de IA
 // =====================================================================================
-const RESPONSABLE = 'Leslie Díaz'
-const HERRAMIENTA = 'Claude Code (Claude Opus 5.5)'
-const usosIA = [
+export const RESPONSABLE = 'Leslie Díaz'
+export const HERRAMIENTA = 'Claude Code (Claude Opus 5.5)'
+export const usosIA = [
   ['IA-01', 'Leer el enunciado y el material del curso y resumir las reglas que debe cumplir el proyecto', 'Skill del proyecto con requisitos, reglas de especificación, UI/UX, JavaScript e ingeniería', 'Sí', 'Contraste con el PDF del enunciado y los cuatro PDF del material', '2: se excluyó el material previo y se agregaron reglas de accesibilidad'],
   ['IA-02', 'Revisar la especificación de vistas por rol frente al enunciado', 'Observaciones: faltaba la vista de roles, las consultas y la verificación de correo', 'Parcialmente', 'Revisión de cada observación', '3: se aceptaron roles, consultas y verificación; se descartó el kanban completo'],
   ['IA-03', 'Proponer la arquitectura de la solución', 'Monolito modular por dominio, API REST, seguridad con JWT y fases de construcción', 'Sí', 'Comparación con la arquitectura sugerida en el enunciado', '1: protección CSRF por cookie SameSite en esta fase'],
@@ -553,6 +553,7 @@ const usosIA = [
   ['IA-08', 'Validar la paleta de los gráficos del dashboard', 'Reporte de contraste y separación de colores', 'Sí', 'Ejecución del validador de paleta', '1: valores visibles en las barras de baja intensidad'],
   ['IA-09', 'Redactar la especificación funcional (épicas, historias, criterios, tareas, specs y BDD)', 'Documentos ESP-01 a ESP-08 y escenarios en Gherkin', 'Sí', 'Revisión contra el enunciado y contra la aplicación construida', 'Ajuste de prioridades y de criterios a las vistas finales'],
   ['IA-10', 'Redactar la documentación del proyecto de la Fase I', 'Documentos PRY-01 a PRY-06', 'Sí', 'Revisión de contenido y formato', 'Formato limpio y capturas actualizadas'],
+  ['IA-11', 'Generar las pruebas automatizadas del backend y del frontend a partir de los escenarios BDD', 'Pruebas unitarias, de integración y de API (JUnit, Testcontainers, MockMvc) y de componentes (Vitest, Testing Library)', 'Sí', 'Ejecución de las 64 pruebas y contraste de cada expectativa con la especificación', '4: códigos 404 en lugar de 403 para solicitudes ajenas, secreto JWT en Base64, imagen MySQL 8.4 y versión estable de Vitest'],
 ]
 
 async function pry06() {
@@ -577,11 +578,14 @@ async function pry06() {
   await guardar('PRY-06_Registro_de_uso_de_IA.docx', hijos)
 }
 
-console.log('Documentación del proyecto')
-await pry01()
-await pry02()
-await pry03()
-await pry04()
-await pry05()
-await pry06()
-console.log('Listo.')
+// Al importarse desde otro generador solo se comparten los datos
+if (resolve(process.argv[1] || '') === fileURLToPath(import.meta.url)) {
+  console.log('Documentación del proyecto')
+  await pry01()
+  await pry02()
+  await pry03()
+  await pry04()
+  await pry05()
+  await pry06()
+  console.log('Listo.')
+}

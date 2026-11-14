@@ -188,13 +188,15 @@ Códigos HTTP: 200, 201 (con `Location`), 204, 400 (validación), 401, 403, 404 
 
 ## 8. Seguridad (OWASP)
 
-- **JWT** firmado (HS256, con la clave en una variable de entorno), de 8 horas, enviado en una **cookie `HttpOnly`, `Secure` y `SameSite=Lax`**. JavaScript no puede leerlo, lo que protege contra XSS.
-- **CSRF:** hoy se mitiga con la cookie `SameSite=Strict`, CORS limitado al frontend y cuerpos JSON. En la Fase III se agrega el token explícito (`X-XSRF-TOKEN`).
+- **JWT** firmado (HS256, con la clave en una variable de entorno), de 8 horas, enviado en una **cookie `HttpOnly`, `Secure` y `SameSite=Strict`**. JavaScript no puede leerlo, lo que protege contra XSS.
+- **CSRF:** token en la cookie `XSRF-TOKEN` que el frontend devuelve en la cabecera `X-XSRF-TOKEN`, además de `SameSite=Strict` y CORS limitado al frontend.
 - **Contraseñas** con BCrypt, mínimo 8 caracteres. Tras 3 intentos fallidos, la cuenta se bloquea 15 minutos. El mensaje de error es el mismo exista o no el correo.
 - **Verificación de correo** obligatoria antes del primer ingreso: token de un solo uso, válido 24 h. La recuperación de contraseña usa un token de 30 minutos.
 - **Autorización** en dos niveles: por rol en la ruta (`@PreAuthorize`) y por propiedad en el servicio (es dueño, es el técnico asignado, es supervisor del área).
 - **Evidencias:** se valida el tipo real (no solo la extensión) y el tamaño, se guardan con un nombre aleatorio fuera de la carpeta pública y se sirven solo a quien puede ver la solicitud.
-- CORS limitado al origen del frontend; cabeceras de seguridad; errores sin trazas internas; los eventos de seguridad quedan en auditoría.
+- **Límite de intentos por IP** (10 por minuto) en inicio de sesión, registro y recuperación: responde 429.
+- CORS limitado al origen del frontend; cabeceras de seguridad (CSP, HSTS, X-Frame-Options, nosniff); errores sin trazas internas; los eventos de seguridad quedan en auditoría.
+- Revisión completa del OWASP Top 10 en `specs/seguridad/OWASP.md`.
 
 ## 9. Preparado para el futuro
 
@@ -213,8 +215,22 @@ Códigos HTTP: 200, 201 (con `Location`), 204, 400 (validación), 401, 403, 404 
 | Ambiente | Cómo se levanta | Base de datos | Correo |
 | --- | --- | --- | --- |
 | Desarrollo | `docker compose up` (MySQL + Mailpit) + `./mvnw spring-boot:run` + `npm run dev` | MySQL en Docker (o el MySQL local) | Mailpit (http://localhost:8025) |
-| Prueba | Pipeline de CI | Testcontainers | Simulado |
-| Producción | Imágenes Docker en la nube | MySQL administrado | SMTP real |
+| Prueba | Pipeline de CI (perfil `test`) | MySQL 8.4 temporal con Testcontainers | Simulado |
+| Producción | Imágenes Docker en la nube (perfiles `prod` y `demo`) | MySQL administrado (Aiven) | SMTP real (Brevo) |
+| Sistema completo en local | `docker compose --profile app up -d --build` → http://localhost:8081 | MySQL del compose | Mailpit |
+
+### 10.1 Plataforma de despliegue (decisión aprobada)
+
+| Pieza | Servicio | Motivo |
+| --- | --- | --- |
+| Frontend | Vercel (`*.vercel.app`, link oficial) | Gratis, despliegue automático desde GitHub, HTTPS incluido |
+| Backend | Render, servicio web con la imagen Docker | Gratis y sin tarjeta; se suspende tras 15 min sin uso (la primera carga tarda unos 50 s) |
+| Base de datos | Aiven for MySQL (plan gratuito) | MySQL administrado compatible con Flyway |
+| Correo | Brevo SMTP (300 correos al día) | Correos reales a las cuentas @unmsm.edu.pe |
+
+Vercel reenvía `/api/*` al backend (rewrite). Así navegador, frontend y API comparten el mismo origen y la cookie de sesión
+mantiene `SameSite=Strict` sin abrir CORS. Los secretos (JWT, base de datos, SMTP) se configuran en los paneles de Render
+y de Aiven, nunca en el repositorio.
 
 ## 11. Fases de construcción
 

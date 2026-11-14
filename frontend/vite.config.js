@@ -16,4 +16,12 @@ export default defineConfig({
       },
     },
   },
+  // Pruebas con Vitest en un navegador simulado (jsdom)
+  test: {
+    environment: 'jsdom',
+    globals: true,
+    setupFiles: './src/pruebas/configuracion.js',
+    css: false,
+    coverage: { provider: 'v8', include: ['src/**/*.{js,jsx}'], exclude: ['src/**/*.test.*', 'src/pruebas/**', 'src/main.jsx'] },
+  },
 })

@@ -57,6 +57,10 @@ docker-compose.yml  MySQL 8.4 (puerto 3307) + Mailpit (correo de prueba, http://
 4. Cuentas demo (perfil dev): ver el login; contraseña = `DEMO_PASSWORD` del `.env`.
 
 Al recompilar con el backend corriendo, DevTools lo reinicia; si falla con `ClassNotFoundException`, reinícialo a mano.
+Detén el backend antes de `./mvnw test` o `verify` (recompilan y DevTools lo reinicia mal).
+
+Pruebas: `cd backend && ./mvnw verify` (necesita Docker: MySQL temporal con Testcontainers) · `cd frontend && npm test`.
+Vitest falla desde Git Bash por la letra de unidad en minúscula; córrelo desde PowerShell o el terminal de VS Code.
 
 ## Estado actual
 
@@ -70,6 +74,11 @@ Al recompilar con el backend corriendo, DevTools lo reinicia; si falla con `Clas
       (los documentos van limpios: sin colores, sin encabezado ni pie, sin comentarios)
 - [x] Documentación del proyecto de la Fase I: `specs/documentos/PRY-01…06` (proyecto, arquitectura, vistas, wireframes y
       mockups, prototipo y evidencia, registro de uso de IA). Capturas con `npm run capturas`; todo con `npm run generar`
+- [x] Fase III, pasos 1 a 4: pruebas automatizadas (47 backend + 28 frontend, `specs/pruebas/README.md`), Docker de la app y
+      3 ambientes (`docker compose --profile app up -d --build` → http://localhost:8081), CI/CD en `.github/workflows`
+      (ci, cd, seguridad), token CSRF, límite de intentos por IP, cabeceras de seguridad, Semgrep y Dependabot
+      (`specs/seguridad/OWASP.md`). Plataforma aprobada: Vercel + Render + Aiven + Brevo (`specs/arquitectura.md` §10.1)
+- [ ] Fase III, pasos 5 y 6: despliegue en la nube (link oficial) y documentación de la fase
 - [ ] Fase 6 Calidad: pruebas automatizadas, CI/CD, despliegue, observabilidad, modo oscuro, asistente
 
 ## Forma de trabajo

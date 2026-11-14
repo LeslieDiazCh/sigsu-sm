@@ -13,6 +13,7 @@ public record AppProperties(
         String mailFrom,
         boolean cookieSegura,
         String demoPassword,
+        int limiteIntentosPorMinuto,
         Jwt jwt) {
 
     public record Jwt(String secret, int duracionHoras) {

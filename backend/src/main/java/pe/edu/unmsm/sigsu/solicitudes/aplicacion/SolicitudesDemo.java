@@ -31,11 +31,11 @@ import pe.edu.unmsm.sigsu.usuarios.dominio.Rol;
 import pe.edu.unmsm.sigsu.usuarios.dominio.Usuario;
 
 /**
- * Solicitudes de ejemplo para la demo (solo perfil "dev" y solo si la base está casi vacía).
+ * Solicitudes de ejemplo para la demo (perfiles "dev" y "demo", y solo si la base está casi vacía).
  * Recorren el flujo real de estados con su historial, para que listas, línea de tiempo y dashboard tengan datos.
  */
 @Component
-@Profile("dev")
+@Profile({ "dev", "demo" })
 @Order(2)
 public class SolicitudesDemo implements ApplicationRunner {
 

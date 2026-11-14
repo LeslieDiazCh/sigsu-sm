@@ -1,6 +1,7 @@
 package pe.edu.unmsm.sigsu.comun.seguridad;
 
 import java.io.IOException;
+import java.time.Duration;
 import java.util.List;
 
 import org.slf4j.MDC;
@@ -17,6 +18,10 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
 import org.springframework.security.oauth2.server.resource.authentication.JwtGrantedAuthoritiesConverter;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
+import org.springframework.security.web.csrf.CsrfFilter;
+import org.springframework.security.web.csrf.CsrfTokenRequestAttributeHandler;
+import org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter.ReferrerPolicy;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
@@ -27,9 +32,10 @@ import pe.edu.unmsm.sigsu.comun.config.AppProperties;
 /**
  * Reglas de seguridad:
  * - API sin estado: el JWT viaja en una cookie HttpOnly con SameSite=Strict.
- * - CSRF: mitigado con SameSite=Strict, CORS limitado al frontend y cuerpos JSON
- *   (token CSRF explícito planificado para la Fase III).
+ * - CSRF: token en la cookie XSRF-TOKEN que el frontend devuelve en la cabecera X-XSRF-TOKEN,
+ *   además de SameSite=Strict y CORS limitado al frontend.
  * - Autorización por rol aquí (rutas) y por propiedad en cada servicio.
+ * - Límite de intentos por IP en inicio de sesión, registro y recuperación (429).
  */
 @Configuration
 @EnableMethodSecurity
@@ -37,8 +43,12 @@ public class SecurityConfig {
 
     @Bean
     public SecurityFilterChain filtros(HttpSecurity http, AppProperties props) throws Exception {
+        CookieCsrfTokenRepository csrfCookie = CookieCsrfTokenRepository.withHttpOnlyFalse();
+        csrfCookie.setCookieCustomizer(c -> c.sameSite("Strict").secure(props.cookieSegura()));
         http
-                .csrf(csrf -> csrf.disable())
+                .csrf(csrf -> csrf.csrfTokenRepository(csrfCookie).csrfTokenRequestHandler(new CsrfTokenRequestAttributeHandler()))
+                .addFilterAfter(new CsrfCookieFilter(), CsrfFilter.class)
+                .addFilterBefore(new LimiteIntentosFilter(props.limiteIntentosPorMinuto(), Duration.ofMinutes(1)), CsrfFilter.class)
                 .cors(Customizer.withDefaults())
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(a -> a
@@ -58,7 +68,11 @@ public class SecurityConfig {
                                 "NO_AUTENTICADO", "Necesitas iniciar sesión para continuar."))
                         .accessDeniedHandler((req, res, ex) -> escribir(res, HttpStatus.FORBIDDEN,
                                 "PROHIBIDO", "No tienes permiso para realizar esta acción.")))
-                .headers(h -> h.contentSecurityPolicy(c -> c.policyDirectives("frame-ancestors 'none'")));
+                .headers(h -> h
+                        .contentSecurityPolicy(c -> c.policyDirectives("default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'"))
+                        .referrerPolicy(r -> r.policy(ReferrerPolicy.STRICT_ORIGIN_WHEN_CROSS_ORIGIN))
+                        .permissionsPolicyHeader(pp -> pp.policy("camera=(), microphone=(), geolocation=()"))
+                        .httpStrictTransportSecurity(hsts -> hsts.maxAgeInSeconds(31536000)));
         return http.build();
     }
 
@@ -72,7 +86,7 @@ public class SecurityConfig {
         CorsConfiguration cfg = new CorsConfiguration();
         cfg.setAllowedOrigins(List.of(props.frontendUrl()));
         cfg.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
-        cfg.setAllowedHeaders(List.of("Content-Type", "X-Request-Id"));
+        cfg.setAllowedHeaders(List.of("Content-Type", "X-Request-Id", "X-XSRF-TOKEN"));
         cfg.setAllowCredentials(true);
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
         source.registerCorsConfiguration("/api/**", cfg);

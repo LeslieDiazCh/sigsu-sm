@@ -1,0 +1,3 @@
+# Los scripts que corren en Linux (contenedores y CI) conservan el fin de línea LF
+*.sh text eol=lf
+backend/mvnw text eol=lf

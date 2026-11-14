@@ -4,9 +4,9 @@
 
 | Parte | Comando | Requiere | Resultado |
 | --- | --- | --- | --- |
-| Backend | `cd backend` y `./mvnw test` | Docker encendido (Testcontainers crea un MySQL 8.4 temporal) | 41 pruebas |
+| Backend | `cd backend` y `./mvnw test` | Docker encendido (Testcontainers crea un MySQL 8.4 temporal) | 47 pruebas |
 | Backend con cobertura | `./mvnw verify` | Lo mismo | Informe en `backend/target/site/jacoco/index.html` |
-| Frontend | `cd frontend` y `npm test` | Nada | 23 pruebas |
+| Frontend | `cd frontend` y `npm test` | Nada | 28 pruebas |
 | Frontend con cobertura | `npm run test:cobertura` | Nada | Informe en `frontend/coverage/index.html` |
 
 Las pruebas del backend usan el perfil `test`: base de datos temporal, cuentas demo con una contraseña de prueba y el envío de
@@ -21,9 +21,12 @@ correo simulado. No tocan la base de datos de desarrollo.
 | Unitaria | `DiasHabilesTest` | Cálculo de días hábiles del cierre automático (sin sábados ni domingos) |
 | Integración y API | `AutenticacionApiTest` | Inicio de sesión, cookie HttpOnly, 401, 400 con error por campo, bloqueo tras 3 intentos (423), 403 por rol |
 | Integración y API | `FlujoSolicitudApiTest` | Recorrido completo de los 6 estados guardado en MySQL, 400, 403, 404 y 409 |
+| Seguridad | `SeguridadApiTest` | Petición sin token CSRF rechazada (403), flujo del navegador con la cookie `XSRF-TOKEN`, cabeceras de seguridad |
+| Unitaria | `LimiteIntentosFilterTest` | Límite de intentos por IP en las rutas de acceso (429) |
 | Arranque | `SigsuApplicationTests` | La aplicación arranca y aplica todas las migraciones |
 | Unitaria (cliente) | `validaciones.test.js` | Correo institucional, contraseña, longitud de la descripción, evidencias |
 | Componente | `Campo.test.jsx` | Etiqueta asociada, error anunciado a lectores de pantalla, mostrar contraseña |
+| Unitaria (cliente) | `cliente.test.js` | Envío del token CSRF, errores por campo, sesión vencida y error de red |
 | Componente | `Registro.test.jsx` | Registro en dos pasos: no avanza con datos vacíos y valida el correo y las contraseñas |
 
 ## Trazabilidad con las historias

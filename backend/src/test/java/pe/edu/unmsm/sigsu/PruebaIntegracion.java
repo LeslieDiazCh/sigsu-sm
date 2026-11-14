@@ -1,11 +1,16 @@
 package pe.edu.unmsm.sigsu;
 
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.boot.webmvc.test.autoconfigure.MockMvcBuilderCustomizer;
+import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.ActiveProfiles;
@@ -19,12 +24,21 @@ import pe.edu.unmsm.sigsu.comun.correo.EmailSender;
 /**
  * Base de las pruebas de integración y de API: la aplicación completa sobre un MySQL efímero (Testcontainers),
  * con las cuentas demo del perfil "test" y el envío de correo reemplazado por un simulado.
+ * Cada petición lleva un token CSRF válido, como las que envía el frontend.
  */
 @SpringBootTest
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
-@Import(TestcontainersConfiguration.class)
+@Import({ TestcontainersConfiguration.class, PruebaIntegracion.ConCsrf.class })
 public abstract class PruebaIntegracion {
+
+    @TestConfiguration(proxyBeanMethods = false)
+    static class ConCsrf {
+        @Bean
+        MockMvcBuilderCustomizer peticionesConCsrf() {
+            return builder -> builder.defaultRequest(get("/").with(csrf()));
+        }
+    }
 
     protected static final String CLAVE = "Prueba-SIGSU-2026";
     protected static final String COOKIE = "SIGSU_SESION";

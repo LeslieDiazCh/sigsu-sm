@@ -4,4 +4,6 @@ app:
   demo-password: Prueba-SIGSU-2026
   jwt:
     secret: Y2xhdmUtZGUtcHJ1ZWJhLXNvbG8tcGFyYS10ZXN0cy0wMTIzNDU2Nzg5YWJjZGVm  # Base64 de una frase de prueba, no es un secreto real
+  # Las pruebas inician sesión muchas veces desde la misma IP; el límite se prueba aparte
+  limite-intentos-por-minuto: 10000
   uploads-dir: ${java.io.tmpdir}/sigsu-pruebas/evidencias

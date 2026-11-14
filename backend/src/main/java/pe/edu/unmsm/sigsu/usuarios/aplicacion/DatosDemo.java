@@ -24,10 +24,10 @@ import pe.edu.unmsm.sigsu.usuarios.dominio.Usuario;
 
 /**
  * Cuentas de demostración, una por rol, para probar el flujo completo.
- * Solo en el perfil "dev" y solo si DEMO_PASSWORD está definida (no hay contraseñas en el código).
+ * Solo en los perfiles "dev", "test" y "demo", y solo si DEMO_PASSWORD está definida (no hay contraseñas en el código).
  */
 @Component
-@Profile("dev")
+@Profile({ "dev", "test", "demo" })
 @org.springframework.core.annotation.Order(1)
 public class DatosDemo implements ApplicationRunner {
 

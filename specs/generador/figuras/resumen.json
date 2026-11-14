@@ -12,7 +12,12 @@
         "HU-05",
         "HU-06"
       ],
-      "puntos": 15
+      "puntos": 15,
+      "prioridades": {
+        "Must": 4,
+        "Should": 2,
+        "Could": 0
+      }
     },
     {
       "id": "EP-02",
@@ -25,7 +30,12 @@
         "HU-11",
         "HU-12"
       ],
-      "puntos": 24
+      "puntos": 24,
+      "prioridades": {
+        "Must": 3,
+        "Should": 3,
+        "Could": 0
+      }
     },
     {
       "id": "EP-03",
@@ -43,7 +53,12 @@
         "HU-22",
         "HU-23"
       ],
-      "puntos": 29
+      "puntos": 29,
+      "prioridades": {
+        "Must": 7,
+        "Should": 4,
+        "Could": 0
+      }
     },
     {
       "id": "EP-04",
@@ -53,7 +68,12 @@
         "HU-25",
         "HU-26"
       ],
-      "puntos": 8
+      "puntos": 8,
+      "prioridades": {
+        "Must": 1,
+        "Should": 2,
+        "Could": 0
+      }
     },
     {
       "id": "EP-05",
@@ -64,7 +84,12 @@
         "HU-29",
         "HU-30"
       ],
-      "puntos": 12
+      "puntos": 12,
+      "prioridades": {
+        "Must": 1,
+        "Should": 1,
+        "Could": 2
+      }
     },
     {
       "id": "EP-06",
@@ -80,7 +105,12 @@
         "HU-38",
         "HU-39"
       ],
-      "puntos": 20
+      "puntos": 20,
+      "prioridades": {
+        "Must": 5,
+        "Should": 3,
+        "Could": 1
+      }
     }
   ]
 }

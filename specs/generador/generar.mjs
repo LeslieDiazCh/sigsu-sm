@@ -46,6 +46,7 @@ function generarFiguras() {
       nombre: e.nombre,
       historias: delaEpica(e.id).map((h) => h.id),
       puntos: delaEpica(e.id).reduce((a, h) => a + h.puntos, 0),
+      prioridades: Object.fromEntries(['Must', 'Should', 'Could'].map((m) => [m, delaEpica(e.id).filter((h) => h.prioridad === m).length])),
     })),
   }
   writeFileSync(join(FIGURAS, 'resumen.json'), JSON.stringify(resumen, null, 2))

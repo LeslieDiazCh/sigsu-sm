@@ -3,6 +3,8 @@
  * - Siempre revisa response.ok: fetch no lanza error ante 4xx/5xx.
  * - Distingue error de red, error HTTP y respuesta inesperada.
  * - La sesión viaja en una cookie HttpOnly (credentials: 'include'); JavaScript nunca toca el token.
+ * - Protección CSRF: en cada petición que cambia datos se devuelve el token de la cookie XSRF-TOKEN
+ *   en la cabecera X-XSRF-TOKEN; una página de otro sitio no puede leer esa cookie.
  */
 
 export const EVENTO_SESION_EXPIRADA = 'sigsu:sesion-expirada'
@@ -22,6 +24,13 @@ export class ApiError extends Error {
   }
 }
 
+const METODOS_SEGUROS = ['GET', 'HEAD', 'OPTIONS']
+
+function tokenCsrf() {
+  const par = document.cookie.split('; ').find((c) => c.startsWith('XSRF-TOKEN='))
+  return par ? decodeURIComponent(par.slice('XSRF-TOKEN='.length)) : null
+}
+
 function construirUrl(ruta, params) {
   const url = new URL(`/api/v1${ruta}`, window.location.origin)
   if (params) {
@@ -39,6 +48,8 @@ function construirUrl(ruta, params) {
 
 async function solicitar(metodo, ruta, { cuerpo, params, formulario, signal } = {}) {
   const opciones = { method: metodo, credentials: 'include', headers: {}, signal }
+  const token = METODOS_SEGUROS.includes(metodo) ? null : tokenCsrf()
+  if (token) opciones.headers['X-XSRF-TOKEN'] = token
   if (formulario) {
     opciones.body = formulario
   } else if (cuerpo !== undefined) {

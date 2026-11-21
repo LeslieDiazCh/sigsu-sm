@@ -318,7 +318,7 @@ public class SolicitudesDemo implements ApplicationRunner {
         if (amb == null) {
             return null;
         }
-        boolean impide = caso.claseEnCurso() ? r.nextDouble() < 0.85 : r.nextDouble() < e.probabilidadImpide() * 0.5;
+        boolean impide = caso.claseEnCurso() ? r.nextDouble() < 0.4 : r.nextDouble() < e.probabilidadImpide() * 0.25;
         Meta m = meta == Meta.IMPROCEDENTE && !List.of("Reserva de ambientes", "Trámites y constancias", "Consulta administrativa")
                 .contains(e.categoria()) ? Meta.CONFIRMADA : meta;
         return new Plan(e, caso, c, amb, impide, m, registro, fraccion, reabierta);

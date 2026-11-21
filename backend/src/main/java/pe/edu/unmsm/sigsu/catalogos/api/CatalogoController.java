@@ -18,6 +18,7 @@ import pe.edu.unmsm.sigsu.catalogos.datos.CategoriaRepository;
 import pe.edu.unmsm.sigsu.catalogos.datos.EstadoConfigRepository;
 import pe.edu.unmsm.sigsu.catalogos.datos.PrioridadRepository;
 import pe.edu.unmsm.sigsu.catalogos.datos.UbicacionRepository;
+import pe.edu.unmsm.sigsu.catalogos.dominio.Ubicacion;
 
 /** Lectura de catálogos para cualquier usuario autenticado (formularios y filtros). */
 @RestController
@@ -66,6 +67,6 @@ public class CatalogoController {
         var lista = padreId == null
                 ? ubicaciones.findByPadreIsNullAndActivoTrueOrderByNombre()
                 : ubicaciones.findByPadreIdAndActivoTrueOrderByNombre(padreId);
-        return lista.stream().map(UbicacionDto::de).toList();
+        return lista.stream().sorted(Ubicacion.ORDEN_NATURAL).map(UbicacionDto::de).toList();
     }
 }

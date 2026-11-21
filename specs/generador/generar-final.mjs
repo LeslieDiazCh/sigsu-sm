@@ -479,7 +479,7 @@ async function man02() {
       ['Pipeline', 'GitHub Actions', 'Secreto RENDER_DEPLOY_HOOK_URL y variable BACKEND_URL'],
     ], [16, 26, 58]),
     p('El frontend y la API comparten la misma dirección pública gracias al reenvío de Vercel. Por eso la cookie de sesión puede ser SameSite=Strict y no hace falta abrir CORS.', { parrafo: { spacing: { before: 120 } } }),
-    p('Limitaciones del plan gratuito: el backend se suspende tras 15 minutos sin uso y tarda cerca de un minuto en volver; las evidencias adjuntas se guardan en un disco que se borra en cada despliegue.'),
+    p('Limitaciones del plan gratuito: el backend se suspende tras 15 minutos sin uso y tarda cerca de un minuto en volver. Como su disco se borra en cada reinicio, las evidencias adjuntas se guardan en la base de datos.'),
 
     h1('8. API REST'),
     p('Todas las rutas empiezan con /api/v1. La documentación interactiva (OpenAPI) está en /swagger-ui.html. Los errores usan el formato Problem Details con un mensaje para el usuario, los errores por campo y un identificador de traza.'),

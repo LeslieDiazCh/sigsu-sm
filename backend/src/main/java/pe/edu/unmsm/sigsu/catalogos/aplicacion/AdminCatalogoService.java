@@ -208,7 +208,7 @@ public class AdminCatalogoService {
     @Transactional(readOnly = true)
     public List<UbicacionAdminDto> ubicaciones() {
         return ubicaciones.findAll().stream()
-                .sorted(Comparator.comparing(Ubicacion::getNombre, String.CASE_INSENSITIVE_ORDER))
+                .sorted(Ubicacion.ORDEN_NATURAL)
                 .map(UbicacionAdminDto::de).toList();
     }
 

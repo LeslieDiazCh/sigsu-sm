@@ -118,7 +118,7 @@ public class AsistenteService {
     }
 
     /** Límite de mensajes por usuario y por minuto: protege la cuota del servicio de IA. */
-    private void limitar(Long usuarioId) {
+    void limitar(Long usuarioId) {
         long ahora = System.currentTimeMillis();
         Ventana v = uso.merge(usuarioId, new Ventana(ahora, 1),
                 (actual, nueva) -> ahora - actual.inicio() > 60_000 ? nueva : new Ventana(actual.inicio(), actual.cuenta() + 1));

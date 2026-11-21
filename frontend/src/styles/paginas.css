@@ -249,6 +249,14 @@ a.tarjeta-sol:hover {
   color: var(--tinta-2);
 }
 
+/* HU-42: "Cuéntanos qué pasa" antes de las tarjetas de categoría */
+.completar-ia {
+  padding: 16px;
+  border: 1px solid var(--primario-borde);
+  border-radius: var(--radio-l);
+  background: var(--primario-suave);
+}
+
 .cascada {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));

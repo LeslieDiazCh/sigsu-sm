@@ -29,7 +29,7 @@ Característica: EP-02 Registro de solicitudes
     Dado que la docente registra una fuga de agua, categoría con prioridad Alta
     Cuando marca "Impide usar el ambiente o trabajar"
     Entonces la solicitud se registra con prioridad Urgente
-    Y su fecha límite es de 4 horas desde el registro
+    Y su fecha límite es de 2 horas desde el registro
 
   @HU-08
   Escenario: Registrar una consulta
@@ -90,3 +90,25 @@ Característica: EP-02 Registro de solicitudes
     Dado que un docente conoce el código de una solicitud de otra persona
     Cuando intenta abrirla
     Entonces el sistema indica que no encontró la solicitud
+
+  @HU-42
+  Escenario: Completar la solicitud desde un texto libre
+    Dado que el docente está en el primer paso de "Registrar solicitud"
+    Cuando escribe "el proyector del aula 205 del pabellón nuevo no prende y estoy en clase" y pulsa "Completar por mí"
+    Entonces el formulario queda con la categoría "Proyector y multimedia" y el ambiente "Aula 205 NP"
+    Y "Impide usar el ambiente o trabajar" queda marcado
+    Y el docente revisa los datos antes de registrar
+
+  @HU-42
+  Escenario: Propuesta sin servicio de IA
+    Dado que el servicio de inteligencia artificial no está disponible
+    Cuando el estudiante escribe "no hay internet en el laboratorio 3" y pulsa "Completar por mí"
+    Entonces el sistema propone la categoría "Red e Internet" con reglas de palabras clave
+    Y indica que la propuesta se hizo sin inteligencia artificial
+
+  @HU-42
+  Escenario: Texto sin una categoría reconocible
+    Dado que el estudiante escribe un texto que no describe ningún servicio
+    Cuando pulsa "Completar por mí"
+    Entonces el sistema indica que no pudo identificar el tipo de ayuda
+    Y el estudiante elige la categoría en las tarjetas

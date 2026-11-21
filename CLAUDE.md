@@ -81,7 +81,11 @@ Vitest falla desde Git Bash por la letra de unidad en minúscula; córrelo desde
 - [x] Pulido final: tablas como fichas en celular (`useTablasApilables`), columna de acción fija, auditoría visual con
       `node specs/generador/auditoria-vistas.mjs <carpeta> <clave>`. Alertas de vencimiento y reapertura por correo (HU-25, HU-26)
 - [x] Asistente (HU-40): módulo `asistente` (motor Gemini con `GEMINI_API_KEY` + modo guiado de respaldo), panel flotante en
-      `frontend/src/features/asistente`. Pruebas: 58 backend + 34 frontend
+      `frontend/src/features/asistente`. Pruebas: 69 backend + 37 frontend
+- [x] Urgencias: prioridad Urgente de 2 h (V5 y V6; "impide usar" sube un nivel), asignación inmediata al técnico con menos
+      carga (HU-41) y "Completar por mí" con IA o palabras clave en el registro (HU-42, `POST /asistente/clasificar`)
+- [x] Datos de demostración coherentes por categoría (`backend/.../demo/`): 12 semanas de historial y un lote "de hoy" con
+      comentarios, urgencias y avisos. Para regenerarlos (borra las solicitudes): `APP_DEMO_REGENERAR=<valor nuevo>` y reiniciar
 - [x] Producción en línea: https://sigsu-sm.vercel.app (Render + Aiven + Brevo por API HTTPS). Evidencias en MySQL
       (tabla `archivo`, V3). Ubicaciones reales de la FISI: pabellón antiguo (AP), nuevo (NP) y áreas comunes (V4)
 - [x] Fase IV (parte técnica): trazas OpenTelemetry → Jaeger, métricas de negocio y 5 alertas en Prometheus

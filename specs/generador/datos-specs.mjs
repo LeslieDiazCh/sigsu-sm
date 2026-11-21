@@ -96,10 +96,10 @@ export const campos = [
   ['Categoría', 'Solicitante', 'Lista de categorías activas', 'Sí', 'Corregible por el supervisor (de sus áreas)'],
   ['Descripción', 'Solicitante', 'Texto de 20 a 1000 caracteres', 'Sí', 'Se muestra como texto, sin HTML'],
   ['Ubicación', 'Solicitante', 'Ambiente del árbol sede, edificio, piso y ambiente', 'Sí', 'Referencia opcional de hasta 160 caracteres'],
-  ['Prioridad', 'Sistema y supervisor', 'Alta, Media o Baja', 'Sí', 'Sugerida al registrar; confirmada al asignar'],
+  ['Prioridad', 'Sistema y supervisor', 'Urgente, Alta, Media o Baja', 'Sí', 'Sugerida al registrar; confirmada al asignar'],
   ['Fecha', 'Sistema', 'Fecha y hora de registro (hora de Lima)', 'Sí', 'Además, fecha y hora de cada cambio de estado'],
   ['Estado', 'Sistema', 'Uno de los 6 estados', 'Sí', 'Cambia solo por transiciones permitidas'],
-  ['Responsable', 'Supervisor', 'Técnico activo del área de la categoría', 'Desde Asignada', 'Reasignable con motivo'],
+  ['Responsable', 'Supervisor (o el sistema si es Urgente)', 'Técnico activo del área de la categoría', 'Desde Asignada', 'Reasignable con motivo'],
   ['Evidencias', 'Solicitante, técnico y supervisor', 'JPG, PNG o PDF de hasta 5 MB', 'No', 'Hasta 3 del solicitante'],
   ['Comentarios', 'Participantes', 'Texto de hasta 1000 caracteres; público o interno', 'No', 'Interno solo técnico y supervisor'],
 ]
@@ -117,6 +117,7 @@ export const transiciones = [
   ['Registrada', 'En evaluación', 'Evaluar', 'Supervisor del área', 'Ninguno'],
   ['En evaluación', 'Asignada', 'Asignar', 'Supervisor del área', 'Prioridad y técnico activo del área'],
   ['En evaluación', 'Cerrada', 'Cerrar', 'Supervisor del área', 'Duplicada (código de una solicitud abierta) o improcedente (motivo de 10 o más caracteres)'],
+  ['Registrada', 'Asignada', 'Asignación automática', 'Sistema', 'Solo prioridad Urgente y con un técnico activo en el área (HU-41)'],
   ['Asignada', 'En atención', 'Iniciar', 'Técnico asignado', 'Ninguno'],
   ['Asignada', 'En evaluación', 'Devolver', 'Técnico asignado', 'Motivo de 10 o más caracteres'],
   ['En atención', 'Resuelta', 'Resolver', 'Técnico asignado', 'Nota de solución de 20 o más caracteres'],
@@ -133,7 +134,7 @@ export const reglasEstados = [
 ]
 
 export const prioridades = [
-  ['Urgente', '4 horas', 'Se atiende el mismo día. La toma una categoría Alta cuando el problema impide usar el ambiente (fuga de agua, corte de luz, proyector en plena clase); el supervisor también puede elegirla'],
+  ['Urgente', '2 horas', 'Se atiende dentro de la misma clase y se asigna de inmediato al técnico con menos carga (HU-41). La toma una categoría Alta cuando el problema impide usar el ambiente (fuga de agua, corte de luz, proyector en plena clase); el supervisor también puede elegirla'],
   ['Alta', '24 horas', 'Por defecto en agua y gasfitería, electricidad e iluminación, proyector y multimedia, red e Internet y seguridad'],
   ['Media', '72 horas', 'Por defecto en la mayoría de categorías'],
   ['Baja', '120 horas', 'Por defecto en mobiliario, trámites y consultas'],
@@ -147,6 +148,7 @@ export const reglasPlazos = [
   ['Vencida', 'Pendiente cuya fecha límite ya pasó'],
   ['Por vencer', 'Pendiente a la que le queda menos del 20 % del plazo (configurable)'],
   ['Prioridad sugerida', 'La de la categoría. Si el solicitante marca que impide usar el ambiente, sube un nivel, como mínimo a Alta (una categoría Alta pasa a Urgente)'],
+  ['Asignación automática', 'Una solicitud Urgente se asigna al registrarse al técnico activo del área con menos solicitudes en curso; el supervisor puede reasignarla (HU-41)'],
   ['Tiempo de atención', 'Desde el registro hasta la última solución; las reaperturas se cuentan aparte'],
   ['Cierre automático', 'Resuelta durante 3 días hábiles (lunes a viernes) sin respuesta del solicitante'],
 ]

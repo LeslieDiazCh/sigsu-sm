@@ -200,7 +200,7 @@ export const historias = [
       'Las categorías se muestran en tarjetas con icono y ejemplos, agrupadas por área responsable.',
       'La ubicación se elige en cascada: sede, edificio o pabellón, piso y ambiente; el ambiente es obligatorio.',
       'La descripción es obligatoria, tiene entre 20 y 1000 caracteres y muestra un contador.',
-      'Si se marca "Impide usar el ambiente o trabajar", la prioridad sugerida sube un nivel, como mínimo a Alta: una categoría de prioridad Alta pasa a Urgente (4 horas, se atiende el mismo día).',
+      'Si se marca "Impide usar el ambiente o trabajar", la prioridad sugerida sube un nivel, como mínimo a Alta: una categoría de prioridad Alta pasa a Urgente (2 horas, se atiende dentro de la misma clase) y se asigna de inmediato a un técnico (HU-41).',
       'Al registrar, el sistema genera un código único con formato SOL-AAAA-NNNNNN, deja el estado "Registrada" y calcula la fecha límite.',
       'La confirmación muestra el código, el estado y qué sigue.',
       'El botón se deshabilita mientras se envía y, si el envío falla, los datos ingresados se conservan.',
@@ -217,7 +217,7 @@ export const historias = [
       { t: 'Registro correcto', p: [['Dado', 'que el estudiante está autenticado'], ['Cuando', 'registra una solicitud con todos los datos obligatorios'], ['Entonces', 'el sistema debe registrar la solicitud'], ['Y', 'generar un código único'], ['Y', 'mostrar el estado "Registrada"']] },
       { t: 'Datos incompletos', p: [['Dado', 'que el estudiante está registrando una solicitud'], ['Cuando', 'omite un campo obligatorio'], ['Entonces', 'el sistema debe mostrar un mensaje de validación'], ['Y', 'no debe registrar la solicitud']] },
       { t: 'Problema que impide usar el ambiente', p: [['Dado', 'que el estudiante registra una solicitud de una categoría con prioridad Media'], ['Cuando', 'marca "Impide usar el ambiente o trabajar"'], ['Entonces', 'la solicitud se registra con prioridad Alta'], ['Y', 'su fecha límite es de 24 horas desde el registro']] },
-      { t: 'Problema urgente', p: [['Dado', 'que la docente registra una fuga de agua, categoría con prioridad Alta'], ['Cuando', 'marca "Impide usar el ambiente o trabajar"'], ['Entonces', 'la solicitud se registra con prioridad Urgente'], ['Y', 'su fecha límite es de 4 horas desde el registro']] },
+      { t: 'Problema urgente', p: [['Dado', 'que la docente registra una fuga de agua, categoría con prioridad Alta'], ['Cuando', 'marca "Impide usar el ambiente o trabajar"'], ['Entonces', 'la solicitud se registra con prioridad Urgente'], ['Y', 'su fecha límite es de 2 horas desde el registro']] },
     ]),
 
   H('HU-08', 'EP-02', 'estudiante', 'registrar una consulta administrativa', 'obtener una respuesta formal y con seguimiento', 'Should', 2, 'MVP',
@@ -312,6 +312,28 @@ export const historias = [
     [
       { t: 'Consultar el avance', p: [['Dado', 'que la solicitud del estudiante está "En atención"'], ['Cuando', 'abre el detalle'], ['Entonces', 've en la línea de tiempo los estados ya ocurridos con fecha y responsable'], ['Y', 've como pendientes los estados "Resuelta" y "Cerrada"']] },
       { t: 'Solicitud de otra persona', p: [['Dado', 'que un docente conoce el código de una solicitud de otra persona'], ['Cuando', 'intenta abrirla'], ['Entonces', 'el sistema indica que no encontró la solicitud']] },
+    ]),
+
+  H('HU-42', 'EP-02', 'docente o estudiante con un problema en clase', 'contar el problema con mis palabras y que el sistema complete la solicitud por mí', 'reportarlo en segundos sin buscar la categoría ni el ambiente', 'Could', 5, 'RC',
+    ['S-02'], ['POST /api/v1/asistente/clasificar'],
+    [
+      'El primer paso de "Registrar solicitud" ofrece un campo "Cuéntanos qué pasa" de 20 a 500 caracteres y el botón "Completar por mí".',
+      'El sistema propone la categoría, el ambiente (si lo reconoce en el texto), la descripción y si impide usar el ambiente; el ambiente que no reconoce se deja para elegir.',
+      'La propuesta solo llena el formulario: el usuario la revisa, la corrige y la envía; nada se registra sin su confirmación.',
+      'La categoría y el ambiente propuestos se validan en el servidor contra los catálogos activos; un valor que no existe se descarta.',
+      'Con el servicio de inteligencia artificial no disponible, el sistema propone con reglas de palabras clave y lo indica.',
+      'Si no puede proponer una categoría, lo dice y el usuario elige como siempre.',
+      'Comparte el límite de 20 mensajes por minuto del asistente y la clave del proveedor de IA vive solo en el servidor.',
+    ],
+    [
+      ['Frontend', 'Campo "Cuéntanos qué pasa", botón "Completar por mí" y llenado del formulario con la propuesta'],
+      ['Backend', 'Clasificación con Gemini (respuesta JSON) validada contra los catálogos y motor de palabras clave de respaldo'],
+      ['Seguridad', 'Solo el rol solicitante, límite de mensajes y valores propuestos validados en el servidor'],
+    ],
+    [
+      { t: 'Completar la solicitud desde un texto libre', p: [['Dado', 'que el docente está en el primer paso de "Registrar solicitud"'], ['Cuando', 'escribe "el proyector del aula 205 del pabellón nuevo no prende y estoy en clase" y pulsa "Completar por mí"'], ['Entonces', 'el formulario queda con la categoría "Proyector y multimedia" y el ambiente "Aula 205 NP"'], ['Y', '"Impide usar el ambiente o trabajar" queda marcado'], ['Y', 'el docente revisa los datos antes de registrar']] },
+      { t: 'Propuesta sin servicio de IA', p: [['Dado', 'que el servicio de inteligencia artificial no está disponible'], ['Cuando', 'el estudiante escribe "no hay internet en el laboratorio 3" y pulsa "Completar por mí"'], ['Entonces', 'el sistema propone la categoría "Red e Internet" con reglas de palabras clave'], ['Y', 'indica que la propuesta se hizo sin inteligencia artificial']] },
+      { t: 'Texto sin una categoría reconocible', p: [['Dado', 'que el estudiante escribe un texto que no describe ningún servicio'], ['Cuando', 'pulsa "Completar por mí"'], ['Entonces', 'el sistema indica que no pudo identificar el tipo de ayuda'], ['Y', 'el estudiante elige la categoría en las tarjetas']] },
     ]),
 
   // ============================================================ EP-03
@@ -496,6 +518,26 @@ export const historias = [
     ],
     [
       { t: 'Cierre automático', p: [['Dado', 'que una solicitud está "Resuelta" desde hace más de 3 días hábiles'], ['Cuando', 'se ejecuta la revisión automática'], ['Entonces', 'la solicitud pasa a "Cerrada" con motivo cierre automático'], ['Y', 'el solicitante recibe un aviso']] },
+    ]),
+
+  H('HU-41', 'EP-03', 'docente o estudiante con una clase detenida', 'que una falla urgente pase directo a un técnico', 'que la atiendan en minutos y no después de que un supervisor la revise', 'Should', 5, 'RC',
+    ['S-03', 'S-04', 'T-01'], ['POST /api/v1/solicitudes'],
+    [
+      'Una solicitud registrada con prioridad Urgente se asigna en el mismo momento al técnico activo del área con menos solicitudes en curso (en empate, el que tiene menos vencidas).',
+      'La asignación la hace una regla fija del sistema, no la inteligencia artificial, y queda en el historial como "Asignación automática por urgencia" hecha por el sistema.',
+      'El técnico recibe el aviso en la aplicación y por correo; el solicitante ve "Asignada" y el nombre del técnico en la confirmación.',
+      'Los supervisores del área reciben un aviso de la solicitud urgente y pueden reasignarla o cambiar su prioridad con su motivo (HU-22).',
+      'Si el área no tiene técnicos activos, la solicitud queda "Registrada" y los supervisores reciben el aviso marcado como urgente.',
+    ],
+    [
+      ['Backend', 'Regla de asignación automática al registrar con prioridad Urgente, reutilizando el cálculo de carga del técnico sugerido'],
+      ['Backend', 'Historial con acción ASIGNAR_AUTOMATICO del sistema y avisos al técnico, al solicitante y a los supervisores'],
+      ['Frontend', 'Confirmación y línea de tiempo con la asignación automática'],
+    ],
+    [
+      { t: 'Asignación inmediata de una falla urgente', p: [['Dado', 'que el área Soporte Informático tiene dos técnicos activos con distinta carga'], ['Cuando', 'una docente registra una solicitud de proyector que impide dictar la clase'], ['Entonces', 'la solicitud queda "Asignada" al técnico con menos carga'], ['Y', 'el historial muestra "Asignación automática por urgencia" hecha por el sistema'], ['Y', 'el técnico recibe un aviso con la fecha límite de 2 horas']] },
+      { t: 'Urgencia sin técnicos disponibles', p: [['Dado', 'que el área responsable no tiene técnicos activos'], ['Cuando', 'se registra una solicitud urgente de esa área'], ['Entonces', 'la solicitud queda "Registrada"'], ['Y', 'los supervisores del área reciben un aviso de solicitud urgente']] },
+      { t: 'Una solicitud no urgente sigue el flujo normal', p: [['Dado', 'que un estudiante registra una solicitud de prioridad Alta'], ['Cuando', 'el sistema la guarda'], ['Entonces', 'la solicitud queda "Registrada" sin técnico'], ['Y', 'espera la evaluación del supervisor']] },
     ]),
 
   // ============================================================ EP-04

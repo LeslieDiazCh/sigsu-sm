@@ -113,7 +113,7 @@ async function pru01() {
     ['HU-01 Iniciar sesión', 'Inicio de sesión correcto · Credenciales incorrectas · Bloqueo tras tres intentos fallidos · Correo de advertencia por bloqueo · Aviso de la regla de bloqueo', 'AutenticacionApiTest · Login.test.jsx'],
     ['HU-06 Cambiar contraseña', 'Aviso de cambio de contraseña', 'AutenticacionApiTest'],
     ['HU-02 Crear cuenta', 'Correo no institucional', 'Registro.test.jsx · validaciones.test.js'],
-    ['HU-07 Registrar solicitud', 'Registro correcto · Datos incompletos', 'FlujoSolicitudApiTest'],
+    ['HU-07 Registrar solicitud', 'Registro correcto · Datos incompletos · Problema que impide usar el ambiente · Problema urgente', 'FlujoSolicitudApiTest · NuevaSolicitud.test.jsx'],
     ['HU-09 Adjuntar evidencias', 'Archivo no permitido · Archivo demasiado grande · Adjuntar y descargar una evidencia', 'validaciones.test.js · FlujoSolicitudApiTest'],
     ['HU-12 Detalle y línea de tiempo', 'Consultar el avance · Solicitud de otra persona', 'FlujoSolicitudApiTest'],
     ['HU-13 Solicitudes por evaluar', 'Iniciar la evaluación · Solicitud de otra área', 'FlujoSolicitudApiTest'],
@@ -126,6 +126,8 @@ async function pru01() {
     ['HU-26 Avisos de vencimiento', 'Aviso de vencimiento', 'SolicitudPlazosTest'],
     ['HU-32 Roles y permisos', 'Consultar la matriz (reglas por rol)', 'AutenticacionApiTest · FlujoSolicitudApiTest'],
     ['HU-40 Asistente', 'Consultar el estado de mis solicitudes · No revela solicitudes ajenas · Modo guiado · Mensaje demasiado largo', 'AsistenteApiTest · Asistente.test.jsx'],
+    ['HU-41 Asignación inmediata de urgencias', 'Asignación inmediata de una falla urgente · Urgencia sin técnicos disponibles · Una solicitud no urgente sigue el flujo normal', 'UrgenciasApiTest'],
+    ['HU-42 Completar la solicitud con IA', 'Completar la solicitud desde un texto libre · Propuesta sin servicio de IA · Texto sin una categoría reconocible', 'ClasificadorApiTest · ClasificadorReglasTest · NuevaSolicitud.test.jsx'],
   ]
   const hijos = [
     ...portada('Informe de pruebas', VERSION_FINAL),
@@ -905,7 +907,7 @@ async function res01() {
 
     h1('3. Funciones que automatizan la atención'),
     ...tablaN('Qué hace el sistema solo y qué decide una persona', ['Función', 'Qué hace', 'Quién decide'], [
-      ['Prioridad sugerida', 'Propone la prioridad según la categoría; si el problema impide usar el ambiente, la sube un nivel (una categoría Alta pasa a Urgente, 4 horas)', 'El supervisor la confirma o la cambia'],
+      ['Prioridad sugerida', 'Propone la prioridad según la categoría; si el problema impide usar el ambiente, la sube un nivel (una categoría Alta pasa a Urgente, 2 horas, y se asigna de inmediato a un técnico)', 'El supervisor la confirma o la cambia'],
       ['Fecha límite', 'Se calcula sola según la prioridad', 'Automático'],
       ['Detección de duplicados', 'Avisa si ya hay una solicitud abierta parecida en el mismo ambiente', 'El solicitante decide seguir la existente o registrar otra'],
       ['Técnico sugerido', 'Propone al técnico del área con menos solicitudes pendientes', 'El supervisor asigna'],

@@ -29,6 +29,7 @@ const NOMBRE = {
   'HU-31': 'Gestionar usuarios', 'HU-32': 'Roles y permisos', 'HU-33': 'Gestionar categorías', 'HU-34': 'Prioridades y plazos',
   'HU-35': 'Presentación de estados', 'HU-36': 'Áreas responsables', 'HU-37': 'Ubicaciones', 'HU-38': 'Configuración',
   'HU-39': 'Auditoría', 'HU-40': 'Asistente',
+  'HU-41': 'Asignación inmediata de urgencias', 'HU-42': 'Completar la solicitud con IA',
 }
 const PRIORIDAD = { Must: 'Imprescindible', Should: 'Importante', Could: 'Deseable' }
 

@@ -6,6 +6,7 @@ import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
@@ -66,21 +67,41 @@ public class GestionService {
         if (tecnicos.isEmpty()) {
             return List.of();
         }
+        Map<Long, long[]> carga = carga(tecnicos);
+        Usuario sugerido = menosCargado(tecnicos, carga).orElse(null);
+        return tecnicos.stream().map(t -> {
+            long[] c = carga.getOrDefault(t.getId(), new long[2]);
+            return new TecnicoCargaDto(t.getId(), t.getNombreCompleto(),
+                    new AvatarDto(t.getAvatarEstilo(), t.getAvatarSemilla()), c[0], c[1], t == sugerido);
+        }).toList();
+    }
+
+    /**
+     * HU-41: técnico activo del área con menos solicitudes en curso (en empate, el de menos vencidas).
+     * Es la misma regla del "Sugerido" que ve el supervisor; la usa la asignación automática de urgencias.
+     */
+    @Transactional(readOnly = true)
+    public Optional<Usuario> tecnicoSugerido(Long areaId) {
+        List<Usuario> tecnicos = usuarios.findByRolAndArea(Rol.TECNICO, areaId, EstadoCuenta.ACTIVO);
+        return tecnicos.isEmpty() ? Optional.empty() : menosCargado(tecnicos, carga(tecnicos));
+    }
+
+    /** id del técnico → [solicitudes en curso, vencidas]. */
+    private Map<Long, long[]> carga(List<Usuario> tecnicos) {
         Map<Long, long[]> carga = new HashMap<>();
         for (Object[] fila : solicitudes.cargaPorTecnico(tecnicos.stream().map(Usuario::getId).toList(), EN_CURSO,
                 LocalDateTime.now(reloj))) {
             carga.put((Long) fila[0], new long[] { ((Number) fila[1]).longValue(),
                     fila[2] == null ? 0 : ((Number) fila[2]).longValue() });
         }
-        Usuario sugerido = tecnicos.stream()
+        return carga;
+    }
+
+    private static Optional<Usuario> menosCargado(List<Usuario> tecnicos, Map<Long, long[]> carga) {
+        return tecnicos.stream()
                 .min(Comparator.<Usuario>comparingLong(t -> carga.getOrDefault(t.getId(), new long[2])[0])
-                        .thenComparingLong(t -> carga.getOrDefault(t.getId(), new long[2])[1]))
-                .orElse(null);
-        return tecnicos.stream().map(t -> {
-            long[] c = carga.getOrDefault(t.getId(), new long[2]);
-            return new TecnicoCargaDto(t.getId(), t.getNombreCompleto(),
-                    new AvatarDto(t.getAvatarEstilo(), t.getAvatarSemilla()), c[0], c[1], t == sugerido);
-        }).toList();
+                        .thenComparingLong(t -> carga.getOrDefault(t.getId(), new long[2])[1])
+                        .thenComparingLong(Usuario::getId));
     }
 
     @Transactional

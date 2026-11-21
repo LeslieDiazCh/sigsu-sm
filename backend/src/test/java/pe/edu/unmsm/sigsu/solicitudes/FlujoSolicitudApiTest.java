@@ -144,7 +144,7 @@ class FlujoSolicitudApiTest extends PruebaIntegracion {
     }
 
     @Test
-    @DisplayName("Si impide usar el ambiente, la prioridad sube un nivel: Alta pasa a Urgente (4 h) y Media a Alta (24 h)")
+    @DisplayName("Si impide usar el ambiente, la prioridad sube un nivel: Alta pasa a Urgente (2 h) y Media a Alta (24 h)")
     void prioridadUrgente() throws Exception {
         String categorias = mvc.perform(get("/api/v1/categorias").cookie(valeria)).andReturn().getResponse().getContentAsString();
         long equipos = ((List<Number>) JsonPath.read(categorias, "$[?(@.nombre == 'Equipos de cómputo')].id")).get(0).longValue();
@@ -156,7 +156,7 @@ class FlujoSolicitudApiTest extends PruebaIntegracion {
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.prioridad.codigo").value("URGENTE"))
                 .andReturn().getResponse().getContentAsString();
-        assertThat(horasDePlazo(urgente)).isEqualTo(4);
+        assertThat(horasDePlazo(urgente)).isEqualTo(2);
 
         // Equipos de cómputo es Media por defecto → Alta
         String alta = mvc.perform(conJson(post("/api/v1/solicitudes"), valeria,

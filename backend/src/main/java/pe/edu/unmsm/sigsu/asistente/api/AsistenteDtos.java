@@ -31,4 +31,23 @@ public final class AsistenteDtos {
     /** motor: "IA" si respondió el modelo de lenguaje, "GUIADO" si respondió el modo de preguntas frecuentes. */
     public record RespuestaDto(String respuesta, List<EnlaceDto> enlaces, String motor) {
     }
+
+    // ----- HU-42: completar la solicitud desde un texto libre
+
+    public record ClasificarRequest(
+            @NotBlank(message = "Cuéntanos qué pasa.")
+            @Size(min = 20, max = 500, message = "Escribe entre 20 y 500 caracteres.") String texto) {
+    }
+
+    /** Cadena del ambiente propuesto para llenar la ubicación en cascada (sede, edificio, piso y ambiente). */
+    public record UbicacionPropuestaDto(Long sedeId, Long edificioId, Long pisoId, Long ambienteId, String ruta) {
+    }
+
+    /**
+     * Propuesta para llenar el formulario; no registra nada. Campos nulos = no se pudo identificar.
+     * motor: "IA" si la propuso el modelo de lenguaje, "REGLAS" si se usaron palabras clave.
+     */
+    public record PropuestaDto(Long categoriaId, String categoria, UbicacionPropuestaDto ubicacion, String descripcion,
+            boolean impideUso, String motor) {
+    }
 }

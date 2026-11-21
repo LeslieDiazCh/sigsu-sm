@@ -63,7 +63,42 @@ public class MotorGemini implements MotorAsistente {
                     "systemInstruction", Map.of("parts", List.of(Map.of("text", instrucciones(contexto)))),
                     "contents", contenidos,
                     "generationConfig", Map.of("temperature", 0.3, "maxOutputTokens", 600)));
+            return generar(cuerpo).map(texto -> new Respuesta(texto, List.of()));
+        } catch (Exception e) {
+            log.warn("No se pudo preparar la consulta a Gemini ({}): se usa el modo guiado.", e.getClass().getSimpleName());
+            return Optional.empty();
+        }
+    }
 
+    /**
+     * HU-42: pide al modelo una respuesta JSON con la propuesta para llenar la solicitud.
+     * Vacío si no está configurado, falla o no devuelve JSON; quien llama valida cada valor contra los catálogos.
+     */
+    Optional<JsonNode> clasificar(String instruccionesClasificacion, String texto) {
+        if (!configurado()) {
+            return Optional.empty();
+        }
+        try {
+            String cuerpo = json.writeValueAsString(Map.of(
+                    "systemInstruction", Map.of("parts", List.of(Map.of("text", instruccionesClasificacion))),
+                    "contents", List.of(turno("user", texto)),
+                    "generationConfig", Map.of("temperature", 0.0, "maxOutputTokens", 400,
+                            "responseMimeType", "application/json")));
+            Optional<String> respuesta = generar(cuerpo);
+            if (respuesta.isEmpty()) {
+                return Optional.empty();
+            }
+            JsonNode nodo = json.readTree(respuesta.get());
+            return nodo.isObject() ? Optional.of(nodo) : Optional.empty();
+        } catch (Exception e) {
+            log.warn("Gemini no devolvió una propuesta válida ({}): se usan las reglas.", e.getClass().getSimpleName());
+            return Optional.empty();
+        }
+    }
+
+    /** Llamada a generateContent; devuelve el texto de la respuesta o vacío si falla. */
+    private Optional<String> generar(String cuerpo) {
+        try {
             HttpRequest peticion = HttpRequest.newBuilder(URI.create(URL.formatted(config.geminiModelo())))
                     .timeout(Duration.ofSeconds(20))
                     .header("Content-Type", "application/json")
@@ -72,21 +107,18 @@ public class MotorGemini implements MotorAsistente {
                     .build();
             HttpResponse<String> respuesta = http.send(peticion, HttpResponse.BodyHandlers.ofString());
             if (respuesta.statusCode() != 200) {
-                log.warn("Gemini respondió {}: se usa el modo guiado.", respuesta.statusCode());
+                log.warn("Gemini respondió {}: se usa el modo de respaldo.", respuesta.statusCode());
                 return Optional.empty();
             }
             JsonNode partes = json.readTree(respuesta.body()).path("candidates").path(0).path("content").path("parts");
             StringBuilder texto = new StringBuilder();
             partes.forEach(p -> texto.append(p.path("text").asString("")));
-            if (texto.isEmpty()) {
-                return Optional.empty();
-            }
-            return Optional.of(new Respuesta(texto.toString().strip(), List.of()));
+            return texto.isEmpty() ? Optional.empty() : Optional.of(texto.toString().strip());
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
             return Optional.empty();
         } catch (Exception e) {
-            log.warn("No se pudo consultar a Gemini ({}): se usa el modo guiado.", e.getClass().getSimpleName());
+            log.warn("No se pudo consultar a Gemini ({}): se usa el modo de respaldo.", e.getClass().getSimpleName());
             return Optional.empty();
         }
     }

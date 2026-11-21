@@ -48,6 +48,10 @@ import pe.edu.unmsm.sigsu.usuarios.dominio.Usuario;
 @Transactional(readOnly = true)
 public class SolicitudService {
 
+    /** Código de la prioridad que activa la asignación automática (HU-41). */
+    public static final String URGENTE = "URGENTE";
+    public static final String ASIGNAR_AUTOMATICO = "ASIGNAR_AUTOMATICO";
+
     private final SolicitudRepository solicitudes;
     private final CategoriaRepository categorias;
     private final UbicacionRepository ubicaciones;
@@ -58,13 +62,16 @@ public class SolicitudService {
     private final AccesoSolicitudes acceso;
     private final CodigoSolicitud codigos;
     private final SolicitudMapper mapper;
+    private final GestionService gestion;
     private final ApplicationEventPublisher eventos;
     private final Clock reloj;
 
     public SolicitudService(SolicitudRepository solicitudes, CategoriaRepository categorias,
             UbicacionRepository ubicaciones, PrioridadRepository prioridades, HistorialEstadoRepository historial,
             ComentarioRepository comentarios, EvidenciaRepository evidencias, AccesoSolicitudes acceso,
-            CodigoSolicitud codigos, SolicitudMapper mapper, ApplicationEventPublisher eventos, Clock reloj) {
+            CodigoSolicitud codigos, SolicitudMapper mapper, GestionService gestion, ApplicationEventPublisher eventos,
+            Clock reloj) {
+        this.gestion = gestion;
         this.solicitudes = solicitudes;
         this.categorias = categorias;
         this.ubicaciones = ubicaciones;
@@ -114,7 +121,23 @@ public class SolicitudService {
         solicitudes.save(s);
 
         historial.save(new HistorialEstado(s, "REGISTRAR", null, EstadoSolicitud.REGISTRADA, u, null, ahora));
-        eventos.publishEvent(new SolicitudEvento(s.getId(), SolicitudEvento.Tipo.REGISTRADA, u.getId(), null));
+
+        // HU-41: una urgencia pasa directo al técnico con menos carga. La decide una regla fija, no la IA.
+        Usuario tecnico = URGENTE.equals(prioridad.getCodigo())
+                ? gestion.tecnicoSugerido(categoria.getArea().getId()).orElse(null)
+                : null;
+        if (tecnico != null) {
+            s.setTecnico(tecnico);
+            s.setEstado(EstadoSolicitud.ASIGNADA);
+            historial.save(new HistorialEstado(s, ASIGNAR_AUTOMATICO, EstadoSolicitud.REGISTRADA, EstadoSolicitud.ASIGNADA,
+                    null, "Asignación automática por urgencia · Técnico: " + tecnico.getNombreCompleto()
+                            + " · Prioridad: " + prioridad.getNombre(), ahora));
+        }
+        eventos.publishEvent(new SolicitudEvento(s.getId(), SolicitudEvento.Tipo.REGISTRADA, u.getId(),
+                URGENTE.equals(prioridad.getCodigo()) ? URGENTE : null));
+        if (tecnico != null) {
+            eventos.publishEvent(new SolicitudEvento(s.getId(), SolicitudEvento.Tipo.ASIGNADA, null, ASIGNAR_AUTOMATICO));
+        }
         return s.getCodigo();
     }
 

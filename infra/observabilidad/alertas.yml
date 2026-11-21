@@ -1,0 +1,49 @@
+# Reglas de alerta. Se ven en http://localhost:9090/alerts (Inactive → Pending → Firing).
+groups:
+  - name: disponibilidad
+    rules:
+      - alert: BackendCaido
+        expr: max(up{job="sigsu-backend"}) == 0
+        for: 1m
+        labels:
+          severidad: critica
+        annotations:
+          summary: El backend de SIGSU-SM no responde
+          description: Prometheus no puede leer /actuator/prometheus desde hace 1 minuto. Revisar el proceso y la base de datos.
+
+      - alert: ErroresDelServidor
+        expr: sum(rate(http_server_requests_seconds_count{status=~"5.."}[5m])) > 0.05
+        for: 2m
+        labels:
+          severidad: alta
+        annotations:
+          summary: La API está respondiendo errores 5xx
+          description: Más de 3 errores por minuto durante 2 minutos. Buscar el traceId del error en los logs y en Jaeger.
+
+      - alert: RespuestaLenta
+        expr: histogram_quantile(0.95, sum(rate(http_server_requests_seconds_bucket{uri!~"/actuator.*"}[5m])) by (le)) > 0.5
+        for: 5m
+        labels:
+          severidad: media
+        annotations:
+          summary: El 95 % de las consultas tarda más de 500 ms
+          description: Se incumple el requerimiento RNF-05 de rendimiento. Revisar las trazas más lentas en Jaeger.
+
+  - name: negocio
+    rules:
+      - alert: SolicitudesVencidas
+        expr: max(sigsu_solicitudes_vencidas) > 10
+        for: 10m
+        labels:
+          severidad: media
+        annotations:
+          summary: Hay más de 10 solicitudes vencidas
+          description: Las áreas no están atendiendo dentro del plazo. Revisar Seguimiento con el filtro "Solo vencidas".
+
+      - alert: IntentosDeAccesoBloqueados
+        expr: sum(increase(http_server_requests_seconds_count{uri="/api/v1/auth/login",status=~"401|423|429"}[5m])) > 20
+        labels:
+          severidad: alta
+        annotations:
+          summary: Muchos intentos fallidos de inicio de sesión
+          description: Más de 20 intentos rechazados en 5 minutos. Posible ataque de fuerza bruta; revisar Auditoría.

@@ -23,6 +23,15 @@ La sesión viaja en una cookie, así que se aplican dos defensas:
 
 Pruebas: `SeguridadApiTest.sinTokenCsrf` (403 sin token) y `SeguridadApiTest.tokenDesdeLaCookie` (el flujo del navegador funciona).
 
+## Asistente con IA
+
+- El modelo no tiene herramientas ni acceso a la base de datos: solo recibe un contexto que el servidor arma con los servicios
+  de solicitudes y los permisos del usuario. Aunque alguien intente manipularlo con instrucciones en su mensaje, no puede ver
+  datos ajenos ni cambiar nada (`AsistenteApiTest.noRevelaSolicitudesAjenas`).
+- La clave del proveedor (`GEMINI_API_KEY`) vive solo en el servidor; el navegador nunca la recibe.
+- Los enlaces de las respuestas los genera el servidor y son rutas internas; no se muestran direcciones que escriba el modelo.
+- Límite de 20 mensajes por minuto por usuario y mensajes de hasta 500 caracteres. La conversación no se guarda.
+
 ## Secretos
 
 Ningún secreto está en el código ni en el repositorio. En desarrollo se leen de `.env` (excluido por `.gitignore`; plantilla en

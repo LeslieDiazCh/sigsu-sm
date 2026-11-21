@@ -15,12 +15,12 @@ export function InsigniaEstado({ estado }) {
   )
 }
 
-export function InsigniaPrioridad({ prioridad }) {
+export function InsigniaPrioridad({ prioridad, corta = false }) {
   if (!prioridad) return null
   return (
     <span className="insignia insignia--prioridad">
       <span className="insignia__punto" style={{ background: prioridad.color }} aria-hidden />
-      Prioridad {prioridad.nombre.toLowerCase()}
+      {corta ? prioridad.nombre : `Prioridad ${prioridad.nombre.toLowerCase()}`}
     </span>
   )
 }

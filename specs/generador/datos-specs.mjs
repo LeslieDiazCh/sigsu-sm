@@ -1,7 +1,7 @@
 // División de historias, verificación INVEST, catálogo de vistas y especificaciones (specs) de SIGSU-SM.
 
 export const vistas = {
-  'C-01': 'Iniciar sesión', 'C-02': 'Crear cuenta', 'C-03': 'Recuperar contraseña', 'C-04': 'Mi perfil', 'C-05': 'Notificaciones', 'C-06': 'Páginas de error',
+  'C-01': 'Iniciar sesión', 'C-02': 'Crear cuenta', 'C-03': 'Recuperar contraseña', 'C-04': 'Mi perfil', 'C-05': 'Notificaciones', 'C-06': 'Páginas de error', 'C-07': 'Asistente',
   'S-01': 'Inicio del solicitante', 'S-02': 'Registrar solicitud', 'S-03': 'Solicitud registrada', 'S-04': 'Mis solicitudes', 'S-05': 'Detalle de solicitud',
   'T-01': 'Mi bandeja', 'T-02': 'Atender solicitud', 'T-03': 'Historial de atenciones',
   'U-01': 'Dashboard', 'U-02': 'Por evaluar', 'U-03': 'Evaluar y asignar', 'U-04': 'Seguimiento', 'U-05': 'Detalle de gestión', 'U-06': 'Equipo',
@@ -172,13 +172,13 @@ export const notificaciones = [
   ['Devuelta por el técnico', 'Supervisores del área', 'Aplicación'],
   ['En atención', 'Solicitante y seguidores', 'Aplicación'],
   ['Resuelta', 'Solicitante y seguidores', 'Aplicación y correo (solicitante)'],
-  ['Solución rechazada', 'Técnico; supervisores del área', 'Aplicación'],
+  ['Solución rechazada', 'Técnico; supervisores del área', 'Aplicación y correo (técnico)'],
   ['Cerrada', 'Solicitante y seguidores; técnico', 'Aplicación y correo (solicitante)'],
   ['Reasignada', 'Técnico nuevo y anterior; solicitante', 'Aplicación y correo (técnico nuevo)'],
   ['Prioridad cambiada', 'Técnico', 'Aplicación'],
   ['Comentario público', 'La otra parte (solicitante o técnico)', 'Aplicación'],
-  ['Por vencer', 'Técnico (o supervisores si no hay técnico)', 'Aplicación'],
-  ['Vencida', 'Técnico y supervisores del área', 'Aplicación'],
+  ['Por vencer', 'Técnico (o supervisores si no hay técnico)', 'Aplicación y correo'],
+  ['Vencida', 'Técnico y supervisores del área', 'Aplicación y correo'],
 ]
 
 export const indicadores = [

@@ -105,6 +105,7 @@ export const rf = [
   ['RF-19', 'Gestionar usuarios y consultar roles y permisos.', 'HU-31, HU-32'],
   ['RF-20', 'Gestionar categorías, prioridades, estados, áreas, ubicaciones y configuración.', 'HU-33 a HU-38'],
   ['RF-21', 'Registrar y consultar la auditoría de acciones e ingresos.', 'HU-39'],
+  ['RF-22', 'Responder consultas con un asistente que usa solo los datos visibles para el usuario.', 'HU-40'],
 ]
 
 export const rnf = [
@@ -491,7 +492,7 @@ async function pry05() {
     p('El prototipo es la propia aplicación web en ejecución: las vistas navegan entre sí, los formularios validan los datos y la información se guarda en MySQL a través de la API REST.'),
     tabla(['Elemento', 'Detalle'], [
       ['Frontend', 'React 19 con Vite, 47 componentes y 31 rutas'],
-      ['Backend', 'Spring Boot 4.1 con Java 21, 106 clases y 62 endpoints'],
+      ['Backend', 'Spring Boot 4.1 con Java 21, 116 clases y 63 endpoints'],
       ['Base de datos', 'MySQL 8.4 con 17 tablas creadas por 2 migraciones Flyway'],
       ['Correo', 'Mailpit como buzón de prueba'],
       ['Ejecución local', 'docker compose up -d; backend con ./mvnw spring-boot:run; frontend con npm run dev'],
@@ -554,6 +555,8 @@ export const usosIA = [
   ['IA-09', 'Redactar la especificación funcional (épicas, historias, criterios, tareas, specs y BDD)', 'Documentos ESP-01 a ESP-08 y escenarios en Gherkin', 'Sí', 'Revisión contra el enunciado y contra la aplicación construida', 'Ajuste de prioridades y de criterios a las vistas finales'],
   ['IA-10', 'Redactar la documentación del proyecto de la Fase I', 'Documentos PRY-01 a PRY-06', 'Sí', 'Revisión de contenido y formato', 'Formato limpio y capturas actualizadas'],
   ['IA-11', 'Generar las pruebas automatizadas del backend y del frontend a partir de los escenarios BDD', 'Pruebas unitarias, de integración y de API (JUnit, Testcontainers, MockMvc) y de componentes (Vitest, Testing Library)', 'Sí', 'Ejecución de las 64 pruebas y contraste de cada expectativa con la especificación', '4: códigos 404 en lugar de 403 para solicitudes ajenas, secreto JWT en Base64, imagen MySQL 8.4 y versión estable de Vitest'],
+  ['IA-12', 'Diseñar e implementar el asistente (chatbot) con Gemini y un modo guiado de respaldo', 'Historia HU-40 con 4 escenarios, módulo asistente en el backend y panel de conversación en el frontend', 'Sí', 'Pruebas de API (incluida la de no revelar solicitudes ajenas) y prueba en el navegador', '1: los enlaces los genera el servidor, no el modelo'],
+  ['IA-13', 'Configurar la observabilidad y ejecutar las pruebas de carga, estrés y seguridad dinámica', 'Trazas con OpenTelemetry, métricas y alertas en Prometheus, script de k6 y escaneo con OWASP ZAP', 'Sí', 'Ejecución real de cada herramienta y revisión de sus resultados', '2: arranque con MySQL recién iniciado y variable de trazas vacía, ambos detectados al probar'],
 ]
 
 async function pry06() {

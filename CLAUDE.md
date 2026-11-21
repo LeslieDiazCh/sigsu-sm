@@ -39,7 +39,7 @@ Entorno local disponible: Java 21, Node 24, MySQL 8, Docker y Git. Maven no est�
 
 ```
 backend/   Spring Boot 4.1 (Java 21). Paquete pe.edu.unmsm.sigsu, un módulo por dominio:
-           auth · usuarios · catalogos · solicitudes · notificaciones · indicadores · auditoria · comun
+           auth · usuarios · catalogos · solicitudes · notificaciones · indicadores · auditoria · asistente · comun
            Cada módulo: api (controladores + DTO) → aplicacion (servicios) → dominio (entidades) ← datos (repositorios)
            Migraciones Flyway en src/main/resources/db/migration
 frontend/  React 19 + Vite. src/app (router, sesión, layouts) · src/api (cliente fetch) · src/features (por vista)
@@ -78,8 +78,16 @@ Vitest falla desde Git Bash por la letra de unidad en minúscula; córrelo desde
       3 ambientes (`docker compose --profile app up -d --build` → http://localhost:8081), CI/CD en `.github/workflows`
       (ci, cd, seguridad), token CSRF, límite de intentos por IP, cabeceras de seguridad, Semgrep y Dependabot
       (`specs/seguridad/OWASP.md`). Plataforma aprobada: Vercel + Render + Aiven + Brevo (`specs/arquitectura.md` §10.1)
+- [x] Pulido final: tablas como fichas en celular (`useTablasApilables`), columna de acción fija, auditoría visual con
+      `node specs/generador/auditoria-vistas.mjs <carpeta> <clave>`. Alertas de vencimiento y reapertura por correo (HU-25, HU-26)
+- [x] Asistente (HU-40): módulo `asistente` (motor Gemini con `GEMINI_API_KEY` + modo guiado de respaldo), panel flotante en
+      `frontend/src/features/asistente`. Pruebas: 54 backend + 32 frontend
+- [x] Fase IV (parte técnica): trazas OpenTelemetry → Jaeger, métricas de negocio y 5 alertas en Prometheus
+      (`docker compose --profile observabilidad up -d`, `specs/observabilidad/README.md`), carga y estrés con k6
+      (`pruebas/carga/carga.js`), DAST con OWASP ZAP (0 fallas). Resultados en `pruebas/resultados/` y `specs/pruebas/README.md`
 - [ ] Fase III, pasos 5 y 6: despliegue en la nube (link oficial) y documentación de la fase
-- [ ] Fase 6 Calidad: pruebas automatizadas, CI/CD, despliegue, observabilidad, modo oscuro, asistente
+- [ ] Documentos finales: informe de pruebas, manual de usuario, manual técnico, informe y presentación de las Fases III y IV
+- [ ] Opcional: modo oscuro
 
 ## Forma de trabajo
 

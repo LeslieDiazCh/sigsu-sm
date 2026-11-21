@@ -48,7 +48,7 @@ D['dg-02-arquitectura'] = `flowchart TB
   subgraph SV["Servidor Spring Boot"]
     direction LR
     SEC["Spring Security<br/>JWT en cookie HttpOnly"]:::azul
-    API["API REST por capas<br/>62 endpoints · /api/v1"]:::azul
+    API["API REST por capas<br/>63 endpoints · /api/v1"]:::azul
   end
   DB[("MySQL 8.4<br/>17 tablas · Flyway")]:::menta
   FS[("Evidencias<br/>archivos adjuntos")]:::menta
@@ -84,14 +84,16 @@ D['dg-04-modulos'] = `flowchart LR
   CAT["catalogos<br/>20 clases · 24 endpoints"]:::azul
   SOL["solicitudes<br/>32 clases · 14 endpoints"]:::marino
   NOT["notificaciones<br/>8 clases · 3 endpoints"]:::ambar
-  IND["indicadores<br/>3 clases · 1 endpoint"]:::menta
+  IND["indicadores<br/>4 clases · 1 endpoint"]:::menta
   AUD["auditoria<br/>4 clases · 2 endpoints"]:::rosa
+  ASI["asistente<br/>7 clases · 1 endpoint"]:::dorado
   COM["comun<br/>seguridad, errores, correo,<br/>archivos, configuración"]:::gris
   AUTH --> USR
   SOL --> CAT
   SOL --> USR
   SOL -- "eventos" --> NOT
   IND -- "lee" --> SOL
+  ASI -- "consulta con los permisos del usuario" --> SOL
   USR -- "carga de trabajo" --> SOL
   AUD -. "registra acciones" .- USR
   AUD -. "registra acciones" .- CAT
@@ -419,6 +421,93 @@ D['dg-12-clases'] = `classDiagram
   Ubicacion "*" --> "0..1" Ubicacion : padre
   Solicitud ..> MaquinaEstados : valida transición
   Solicitud --> EstadoSolicitud
+`
+
+D['dg-13-pipeline'] = `flowchart LR
+  DEV["Rama feature/...<br/>commit y push"]:::violeta
+  PR["Pull Request<br/>a develop"]:::violeta
+  subgraph CI["CI · cada Pull Request"]
+    direction TB
+    B["Backend<br/>compilar + 54 pruebas<br/>MySQL con Testcontainers"]:::azul
+    F["Frontend<br/>lint + 32 pruebas + build"]:::azul
+    S["Seguridad<br/>Semgrep OWASP + npm audit"]:::rosa
+    I["Imágenes Docker<br/>backend y frontend"]:::ambar
+    B --> I
+    F --> I
+  end
+  M["Merge a develop<br/>y luego a main"]:::violeta
+  subgraph CD["CD · tras la CI de main"]
+    direction TB
+    R["Render<br/>despliega el backend"]:::menta
+    V["Vercel<br/>despliega el frontend"]:::menta
+    H["Verificación<br/>/actuator/health"]:::menta
+    R --> H
+  end
+  DEV --> PR --> CI --> M --> CD
+${ESTILOS}`
+
+D['dg-14-despliegue'] = `flowchart TB
+  U["Usuarios<br/>navegador de escritorio o celular"]:::violeta
+  subgraph VER["Vercel"]
+    FE["Frontend React (estático)<br/>HTTPS · cabeceras de seguridad"]:::violeta
+    RW["Rewrite /api → backend<br/>mismo origen para la cookie"]:::violeta
+  end
+  subgraph REN["Render"]
+    BE["Backend Spring Boot<br/>imagen Docker · perfiles prod y demo"]:::azul
+  end
+  DB[("Aiven<br/>MySQL administrado · TLS")]:::menta
+  SMTP["Brevo<br/>SMTP · correos reales"]:::ambar
+  IA["Google Gemini<br/>asistente"]:::dorado
+  GH["GitHub<br/>repositorio y Actions"]:::gris
+  U -- "HTTPS" --> FE
+  FE --> RW
+  RW -- "HTTPS" --> BE
+  BE -- "JDBC cifrado" --> DB
+  BE -- "SMTP + STARTTLS" --> SMTP
+  BE -- "HTTPS · clave en el servidor" --> IA
+  GH -. "despliegue automático" .-> VER
+  GH -. "deploy hook tras la CI" .-> REN
+${ESTILOS}`
+
+D['dg-15-observabilidad'] = `flowchart LR
+  APP["Backend SIGSU-SM<br/>Micrometer + OpenTelemetry"]:::azul
+  LOG["Logs<br/>cada línea con traceId"]:::violeta
+  PROM["Prometheus<br/>métricas HTTP, JVM y de negocio"]:::ambar
+  JAE["Jaeger<br/>trazas de cada petición"]:::menta
+  ALE["Alertas<br/>caída, errores 5xx, lentitud,<br/>vencidas, intentos de acceso"]:::rosa
+  INC(["Incidente identificado<br/>traceId → log → traza"]):::marino
+  APP -- "consola" --> LOG
+  APP -- "/actuator/prometheus" --> PROM
+  APP -- "OTLP" --> JAE
+  PROM --> ALE
+  LOG --> INC
+  JAE --> INC
+  ALE --> INC
+${ESTILOS}`
+
+D['dg-16-asistente'] = `sequenceDiagram
+  autonumber
+  actor U as Usuario
+  participant FE as Panel del asistente
+  participant AS as AsistenteService
+  participant SO as SolicitudService
+  participant IA as Gemini
+  participant GU as Modo guiado
+  U->>FE: Escribe una pregunta
+  FE->>AS: POST /asistente/mensajes
+  AS->>AS: Límite de mensajes por usuario
+  AS->>SO: Solicitudes visibles para este usuario
+  SO-->>AS: Datos ya filtrados por rol y propiedad
+  AS->>IA: Reglas + contexto + pregunta
+  alt Gemini responde
+    IA-->>AS: Texto de la respuesta
+  else Sin clave, sin cupo o con error
+    AS->>GU: Pregunta y contexto
+    GU-->>AS: Respuesta por preguntas frecuentes
+  end
+  AS->>AS: Agrega enlaces solo a solicitudes visibles
+  AS-->>FE: Respuesta, enlaces y motor
+  FE-->>U: Muestra la respuesta con sus enlaces
 `
 
 const CONFIG = {

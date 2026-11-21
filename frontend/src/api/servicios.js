@@ -92,3 +92,7 @@ export const notificacionesApi = {
   marcar: (id) => api.patch(`/notificaciones/${id}/leida`),
   marcarTodas: () => api.post('/notificaciones/leer-todas'),
 }
+
+export const asistenteApi = {
+  preguntar: (mensaje, historial) => api.post('/asistente/mensajes', { mensaje, historial }),
+}

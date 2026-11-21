@@ -94,11 +94,11 @@ export function imagen(ruta, anchoPx, op = {}) {
 export const pieFigura = (texto) =>
   new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 240 }, children: [t(texto, { size: 18 })] })
 
-export function portada(titulo) {
+export function portada(titulo, version = VERSION) {
   return [
     new Paragraph({ heading: HeadingLevel.TITLE, children: [t(titulo)] }),
     p(PROYECTO, { parrafo: { spacing: { after: 40 } } }),
-    p(VERSION, { parrafo: { spacing: { after: 360 } } }),
+    p(version, { parrafo: { spacing: { after: 360 } } }),
   ]
 }
 

@@ -512,7 +512,7 @@ export const historias = [
       'La campana muestra el número de notificaciones sin leer.',
       'El panel muestra primero las no leídas; cada una lleva al detalle de su solicitud.',
       'Se puede marcar todas como leídas.',
-      'Por correo se envían solo los eventos clave: registro, asignación, solución y cierre.',
+      'Por correo se envían solo los eventos clave: registro, asignación, solución, reapertura, cierre y las alertas de vencimiento.',
       'Quien realiza una acción no recibe aviso de su propia acción, salvo la constancia de registro.',
     ],
     [
@@ -529,6 +529,7 @@ export const historias = [
     [
       'Se avisa una sola vez cuando a la solicitud le queda menos del 20 % de su plazo (valor configurable).',
       'Al vencer, se avisa al técnico y a los supervisores del área.',
+      'Las alertas "por vencer" y "vencida" llegan por la aplicación y por correo.',
       'En las listas, "Vencida" y "Por vencer" siempre aparecen escritos, no solo con color.',
     ],
     [
@@ -536,7 +537,31 @@ export const historias = [
       ['Frontend', 'Insignias "Vencida" y "Por vencer" con icono y texto'],
     ],
     [
-      { t: 'Aviso de vencimiento', p: [['Dado', 'que una solicitud "En atención" superó su fecha límite'], ['Cuando', 'se ejecuta la revisión automática'], ['Entonces', 'el técnico y los supervisores reciben un aviso de solicitud vencida']] },
+      { t: 'Aviso de vencimiento', p: [['Dado', 'que una solicitud "En atención" superó su fecha límite'], ['Cuando', 'se ejecuta la revisión automática'], ['Entonces', 'el técnico y los supervisores reciben un aviso de solicitud vencida'], ['Y', 'el aviso llega también a su correo institucional']] },
+    ]),
+
+  H('HU-40', 'EP-04', 'usuario', 'preguntarle a un asistente por mis solicitudes y por cómo usar el sistema', 'resolver dudas rápidas sin buscar en los menús', 'Could', 5, 'RC',
+    ['C-07'], ['POST /api/v1/asistente/mensajes'],
+    [
+      'El asistente se abre desde un botón flotante disponible en todas las vistas internas.',
+      'Responde en español sobre el estado de las solicitudes del usuario, cómo registrar una solicitud, los estados, los plazos por prioridad y el cierre automático.',
+      'Solo usa la información que el usuario puede ver según su rol; nunca muestra solicitudes ajenas.',
+      'Es de solo lectura: orienta y enlaza a la vista correspondiente, pero no cambia datos.',
+      'Las respuestas incluyen enlaces a las solicitudes o vistas mencionadas.',
+      'Si el servicio de inteligencia artificial no está disponible, responde un modo guiado con las preguntas frecuentes.',
+      'El mensaje admite hasta 500 caracteres y hay un límite de 20 mensajes por minuto por usuario.',
+      'La clave del proveedor de IA vive solo en el servidor y la conversación no se guarda.',
+    ],
+    [
+      ['Frontend', 'Botón flotante y panel de conversación con sugerencias, enlaces y estado de carga'],
+      ['Backend', 'Módulo asistente: contexto con los datos visibles para el usuario, motor de IA (Gemini) y motor guiado de respaldo'],
+      ['Seguridad', 'Límite de mensajes por usuario, contexto acotado al rol y clave en variable de entorno'],
+    ],
+    [
+      { t: 'Consultar el estado de mis solicitudes', p: [['Dado', 'que la estudiante tiene solicitudes abiertas'], ['Cuando', 'le pregunta al asistente "¿cómo van mis solicitudes?"'], ['Entonces', 'el asistente responde con el estado de sus solicitudes abiertas'], ['Y', 'incluye un enlace al detalle de cada una']] },
+      { t: 'No revela solicitudes ajenas', p: [['Dado', 'que existe una solicitud registrada por otra persona'], ['Cuando', 'la estudiante le pregunta al asistente por el código de esa solicitud'], ['Entonces', 'el asistente indica que no encuentra esa solicitud entre las suyas']] },
+      { t: 'Modo guiado sin servicio de IA', p: [['Dado', 'que el servicio de inteligencia artificial no está disponible'], ['Cuando', 'el usuario pregunta cómo registrar una solicitud'], ['Entonces', 'el asistente responde con los pasos del registro'], ['Y', 'ofrece un enlace a "Registrar solicitud"']] },
+      { t: 'Mensaje demasiado largo', p: [['Dado', 'que el usuario escribe un mensaje de más de 500 caracteres'], ['Cuando', 'lo envía'], ['Entonces', 'el sistema indica que el mensaje debe tener como máximo 500 caracteres']] },
     ]),
 
   // ============================================================ EP-05

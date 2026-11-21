@@ -23,7 +23,7 @@ function Nodo({ nodo, hijos, abiertos, alternar, alAgregar, alRenombrar, alActiv
   const abierto = abiertos.has(nodo.id)
   return (
     <li>
-      <div className="fila" style={{ flexWrap: 'nowrap', padding: '8px 10px', paddingLeft: 10 + nivel * 26, borderRadius: 12, opacity: nodo.activo ? 1 : 0.55 }}>
+      <div className="fila nodo-ubicacion" style={{ padding: '8px 10px', paddingLeft: 10 + nivel * 26, borderRadius: 12, opacity: nodo.activo ? 1 : 0.55 }}>
         {propios.length > 0 ? (
           <button type="button" className="btn btn--fantasma btn--icono" style={{ width: 30, minHeight: 30 }} onClick={() => alternar(nodo.id)} aria-expanded={abierto} aria-label={`${abierto ? 'Contraer' : 'Expandir'} ${nodo.nombre}`}>
             {abierto ? <ChevronDown size={16} /> : <ChevronRight size={16} />}
@@ -41,7 +41,7 @@ function Nodo({ nodo, hijos, abiertos, alternar, alAgregar, alRenombrar, alActiv
             {!nodo.activo && ' · Inactivo'}
           </span>
         </strong>
-        <span className="fila" style={{ flexWrap: 'nowrap', gap: 6 }}>
+        <span className="fila nodo-ubicacion__acciones" style={{ gap: 6 }}>
           {meta.hijo && nodo.activo && (
             <Boton variante="fantasma" tamano="s" icono={Plus} onClick={() => alAgregar(nodo)}>
               {meta.hijo}

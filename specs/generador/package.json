@@ -6,10 +6,11 @@
   "scripts": {
     "figuras": "python figuras.py",
     "generar": "node generar.mjs && node generar-proyecto.mjs",
-    "capturas": "node capturas.mjs",
+    "capturas": "node capturas.mjs && node capturas-extra.mjs",
     "diagramas": "node diagramas.mjs && python graficos.py",
     "informe": "node generar-informe.mjs",
-    "presentacion": "node presentacion.mjs"
+    "presentacion": "node presentacion.mjs",
+    "final": "node generar-final.mjs"
   },
   "dependencies": {
     "docx": "^9.14.0"

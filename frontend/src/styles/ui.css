@@ -729,6 +729,13 @@ select.entrada {
 /* ============ Tabla responsive ============ */
 .tabla-contenedor {
   overflow-x: auto;
+  max-width: 100%;
+}
+
+/* Un hijo de una pila o una tarjeta nunca ensancha la página: si su contenido no cabe, se desplaza por dentro */
+.pila > *,
+.tarjeta {
+  min-width: 0;
 }
 
 .tabla {
@@ -776,6 +783,117 @@ select.entrada {
 
 .fila-enlace {
   cursor: pointer;
+}
+
+/* La columna de acción queda siempre a la vista aunque la tabla se desplace */
+.tabla .col-accion {
+  position: sticky;
+  right: 0;
+  background: var(--superficie);
+  box-shadow: -10px 0 12px -10px rgba(30, 27, 75, 0.14);
+  white-space: nowrap;
+}
+
+.tabla tbody tr:hover .col-accion {
+  background: var(--superficie-2);
+}
+
+/* En pantallas medianas se ocultan las columnas secundarias (el dato sigue en el detalle) */
+@media (max-width: 1500px) {
+  .tabla .col-secundaria {
+    display: none;
+  }
+
+  .tabla th,
+  .tabla td {
+    padding-left: 10px;
+    padding-right: 10px;
+  }
+
+  .tabla .persona__nombre {
+    max-width: 130px;
+  }
+}
+
+/* Celular: cada fila de una tabla se convierte en una ficha con la etiqueta de cada dato
+   (data-etiqueta lo pone el hook useTablasApilables). */
+@media (max-width: 860px) {
+  .tabla-contenedor:not(.solo-escritorio) {
+    overflow-x: visible;
+  }
+
+  .tabla-contenedor:not(.solo-escritorio) .tabla,
+  .tabla-contenedor:not(.solo-escritorio) .tabla tbody {
+    display: block;
+  }
+
+  .tabla-contenedor:not(.solo-escritorio) .tabla thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .tabla-contenedor:not(.solo-escritorio) .tabla tr {
+    display: block;
+    padding: 12px 14px;
+    margin-bottom: var(--e-3);
+    border: 1px solid var(--linea);
+    border-radius: var(--radio-m);
+    background: var(--superficie);
+  }
+
+  .tabla-contenedor:not(.solo-escritorio) .tabla tr:last-child {
+    margin-bottom: 0;
+  }
+
+  .tabla-contenedor:not(.solo-escritorio) .tabla td,
+  .tabla-contenedor:not(.solo-escritorio) .tabla tbody th {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 6px 0;
+    border: 0;
+    text-align: right;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .tabla-contenedor:not(.solo-escritorio) .tabla td::before {
+    content: attr(data-etiqueta);
+    flex: none;
+    font-size: var(--texto-xs);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--tinta-3);
+    text-align: left;
+  }
+
+  /* El primer dato identifica la ficha: va arriba, a todo el ancho y sin etiqueta */
+  .tabla-contenedor:not(.solo-escritorio) .tabla tr > :first-child {
+    justify-content: flex-start;
+    text-align: left;
+    padding-bottom: 10px;
+    margin-bottom: 4px;
+    border-bottom: 1px dashed var(--linea);
+    font-weight: 700;
+  }
+
+  .tabla-contenedor:not(.solo-escritorio) .tabla tr > :first-child::before,
+  .tabla-contenedor:not(.solo-escritorio) .tabla td[data-etiqueta='']::before,
+  .tabla-contenedor:not(.solo-escritorio) .tabla td[data-etiqueta='Acciones']::before {
+    content: none;
+  }
+
+  .tabla-contenedor:not(.solo-escritorio) .tabla td[data-etiqueta=''],
+  .tabla-contenedor:not(.solo-escritorio) .tabla td[data-etiqueta='Acciones'] {
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    padding-top: 10px;
+  }
 }
 
 /* Tarjetas en lugar de tabla en pantallas pequeñas */

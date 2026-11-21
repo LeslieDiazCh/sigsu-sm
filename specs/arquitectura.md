@@ -29,7 +29,7 @@ Base: el enunciado del profesor (arquitectura React → API REST Spring Boot →
    ├── indicadores     los 9 indicadores del dashboard, equipo
    ├── notificaciones  en la app + correo  (escucha eventos)
    ├── auditoria       acciones administrativas e ingresos  (escucha eventos)
-   ├── asistente       [futuro] chatbot que usa los mismos servicios
+   ├── asistente       chatbot de solo lectura que usa los mismos servicios (motor Gemini + modo guiado)
    └── comun           seguridad, errores, configuración, archivos, utilidades
    │
    ▼
@@ -182,7 +182,7 @@ Prefijo `/api/v1`. Recursos en plural, filtros y paginación por query (`?estado
 | Notificaciones | `GET /notificaciones` · `PATCH /notificaciones/{id}/leida` · `POST /notificaciones/leer-todas` |
 | Catálogos | `/categorias` · `/prioridades` · `/estados` · `/areas` · `/ubicaciones` (GET público autenticado; escritura solo admin) |
 | Administración | `/admin/usuarios` · `/admin/roles` (lectura) · `/admin/configuracion` · `/admin/auditoria` |
-| Futuro | `POST /asistente/mensajes` |
+| Asistente | `POST /asistente/mensajes` |
 
 Códigos HTTP: 200, 201 (con `Location`), 204, 400 (validación), 401, 403, 404 (también para solicitudes ajenas, para no confirmar que existen), 409 (transición inválida, duplicado o conflicto de versión), 413 (archivo grande), 415 (tipo de archivo), 423 (cuenta bloqueada), 429 (demasiados intentos) y 500.
 
@@ -202,7 +202,7 @@ Códigos HTTP: 200, 201 (con `Location`), 204, 400 (validación), 401, 403, 404 
 
 | Lo que vendrá | Qué deja listo la arquitectura hoy |
 | --- | --- |
-| **Asistente o chatbot** (consultas rápidas, crear un ticket conversando) | Módulo `asistente` reservado y el endpoint `/asistente/mensajes` en el backend. El asistente llama a los **mismos servicios** de solicitudes con el rol del usuario, así que no salta validaciones. La clave del proveedor de IA va en una variable de entorno, nunca en el navegador. Para registrar, el asistente prellena el formulario y el usuario lo envía |
+| **Asistente con más alcance** (crear una solicitud conversando) | Ya existe el módulo `asistente` (HU-40): arma el contexto con los **mismos servicios** de solicitudes y el rol del usuario, así que no salta permisos; la interfaz `MotorAsistente` permite cambiar de proveedor de IA (hoy Gemini, con un modo guiado de respaldo). La clave va en `GEMINI_API_KEY`, solo en el servidor. El siguiente paso sería prellenar el formulario de registro desde la conversación. |
 | **Más canales** (WhatsApp, push) | `CanalNotificacion` es una interfaz; hoy existen `CanalEnApp` y `CanalCorreo` |
 | **Correo real** | `EmailSender`: Mailpit en desarrollo, SMTP del proveedor en producción |
 | **Archivos en la nube** | `AlmacenamientoArchivos`: hoy disco local, mañana S3 o equivalente |

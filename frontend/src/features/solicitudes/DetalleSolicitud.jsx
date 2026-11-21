@@ -5,12 +5,14 @@ import {
   FileText,
   Flag,
   Mail,
+  MapPin,
   MessageSquarePlus,
   Paperclip,
   Phone,
   Play,
   Star,
   ThumbsDown,
+  TriangleAlert,
   Undo2,
   UserMinus,
 } from 'lucide-react'
@@ -412,11 +414,19 @@ export function DetalleSolicitud() {
   const ultimoRechazo = [...s.historial].reverse().find((h) => h.accion === 'RECHAZAR')
 
   return (
-    <div className="pila pila--l">
+    <div className="pila detalle-pagina">
       <Encabezado
         titulo={s.codigo}
         migas={[volver, { texto: s.codigo }]}
         subtitulo={`${s.categoria.nombre} · ${s.area.nombre}`}
+        extra={
+          <>
+            <InsigniaEstado estado={s.estado} />
+            <InsigniaPrioridad prioridad={s.prioridad} />
+            <InsigniaPlazo vencida={s.vencida} porVencer={s.porVencer} fechaLimite={s.fechaLimite} mostrarTiempo />
+            {s.categoria.tipo === 'CONSULTA' && <span className="insignia insignia--neutra">Consulta</span>}
+          </>
+        }
         acciones={
           <>
             {s.permisos.siguiendo && (
@@ -451,11 +461,6 @@ export function DetalleSolicitud() {
         }
       />
 
-      {s.vencida && (
-        <Alerta tipo="error" titulo="Solicitud vencida">
-          La fecha límite era el {fechaHora(s.fechaLimite)} ({restante(s.fechaLimite)}).
-        </Alerta>
-      )}
       {!esSolicitante && ultimoRechazo && s.estado === 'EN_ATENCION' && (
         <Alerta tipo="aviso" titulo="Reabierta por el solicitante">
           “{ultimoRechazo.motivo}”
@@ -474,7 +479,7 @@ export function DetalleSolicitud() {
       )}
 
       <div className="detalle">
-        <div className="pila pila--l">
+        <div className="pila detalle__principal">
           {/* Bloque de confirmación: solo el solicitante cierra su solicitud (D5) */}
           {s.estado === 'RESUELTA' && (
             <section className="tarjeta bloque-solucion pila" aria-labelledby="t-sol">
@@ -529,54 +534,44 @@ export function DetalleSolicitud() {
             </section>
           )}
 
-          <section className="tarjeta pila" aria-labelledby="t-datos">
-            <div className="tarjeta-sol__cabecera">
-              <ChipCategoria categoria={s.categoria} areaId={s.area.id} />
-              <div className="tarjeta-sol__titulo">
-                <h2 id="t-datos" className="tarjeta__titulo">
-                  {s.categoria.nombre}
-                  {s.categoria.tipo === 'CONSULTA' && (
-                    <span className="insignia insignia--neutra" style={{ marginLeft: 8 }}>
-                      Consulta
-                    </span>
-                  )}
-                </h2>
-                <span className="texto-suave texto-s">{s.ubicacion}</span>
-              </div>
-            </div>
-            <div className="fila">
-              <InsigniaEstado estado={s.estado} />
-              <InsigniaPrioridad prioridad={s.prioridad} />
-              <InsigniaPlazo vencida={s.vencida} porVencer={s.porVencer} fechaLimite={s.fechaLimite} mostrarTiempo />
-              {s.impideUso && <span className="insignia insignia--vencida">Impide usar el ambiente</span>}
-            </div>
-            <dl className="ficha">
+          {/* Datos clave en una franja: quién y cuándo */}
+          <section className="tarjeta tarjeta--compacta detalle__datos" aria-label="Datos de la solicitud">
+            <dl className="datos">
               <div>
                 <dt>Solicitante</dt>
-                <dd>
-                  <Persona usuario={s.solicitante} detalle={s.contacto ? TIPOS_SOLICITANTE[s.contacto.tipoSolicitante] : undefined} tamano={30} />
+                <dd title={s.contacto?.dependencia || undefined}>
+                  <Persona usuario={s.solicitante} detalle={s.contacto ? TIPOS_SOLICITANTE[s.contacto.tipoSolicitante] : undefined} tamano={28} />
+                  {s.contacto && (
+                    <span className="datos__contacto">
+                      <a href={`mailto:${s.contacto.correo}`}>
+                        <Mail size={13} aria-hidden /> {s.contacto.correo}
+                      </a>
+                      {s.contacto.telefono && (
+                        <span>
+                          <Phone size={13} aria-hidden /> {s.contacto.telefono}
+                        </span>
+                      )}
+                    </span>
+                  )}
                 </dd>
               </div>
               <div>
                 <dt>Responsable</dt>
                 <dd>
-                  <Persona usuario={s.tecnico} detalle={s.tecnico ? s.area.nombre : undefined} tamano={30} />
+                  <Persona usuario={s.tecnico} detalle={s.tecnico ? s.area.nombre : undefined} tamano={28} />
                 </dd>
               </div>
               <div>
                 <dt>Registrada</dt>
-                <dd className="mono">{fechaHora(s.fechaRegistro)}</dd>
+                <dd>{fechaHora(s.fechaRegistro)}</dd>
               </div>
               <div>
                 <dt>Fecha límite</dt>
-                <dd className="mono">{fechaHora(s.fechaLimite)}</dd>
+                <dd className={s.vencida ? 'datos__vencida' : s.porVencer ? 'datos__por-vencer' : undefined}>
+                  {fechaHora(s.fechaLimite)}
+                  {(s.vencida || s.porVencer) && <span className="datos__plazo">{restante(s.fechaLimite)}</span>}
+                </dd>
               </div>
-              {s.referencia && (
-                <div>
-                  <dt>Referencia</dt>
-                  <dd>{s.referencia}</dd>
-                </div>
-              )}
               {s.calificacion && (
                 <div>
                   <dt>Calificación</dt>
@@ -588,34 +583,43 @@ export function DetalleSolicitud() {
                 </div>
               )}
             </dl>
-            {s.contacto && (
-              <div className="fila texto-s" style={{ gap: 16 }}>
-                <span className="fila" style={{ gap: 6 }}>
-                  <Mail size={15} aria-hidden /> <a href={`mailto:${s.contacto.correo}`}>{s.contacto.correo}</a>
-                </span>
-                {s.contacto.telefono && (
-                  <span className="fila" style={{ gap: 6 }}>
-                    <Phone size={15} aria-hidden /> {s.contacto.telefono}
-                  </span>
-                )}
-                {s.contacto.dependencia && <span className="texto-suave">{s.contacto.dependencia}</span>}
-              </div>
-            )}
-            <hr className="separador" />
-            <div>
-              <h3 style={{ marginBottom: 8 }}>Descripción</h3>
-              <p className="descripcion">{s.descripcion}</p>
-            </div>
-            <div>
-              <h3 style={{ marginBottom: 10 }}>Evidencias</h3>
-              <Evidencias evidencias={s.evidencias} />
-            </div>
           </section>
 
-          <Conversacion s={s} alActualizar={recargar} />
+          {/* El problema: dónde, qué pasa y las evidencias */}
+          <section className="tarjeta pila detalle__problema" aria-labelledby="t-problema">
+            <div className="problema__cabecera">
+              <ChipCategoria categoria={s.categoria} areaId={s.area.id} />
+              <div className="pila" style={{ gap: 2, minWidth: 0 }}>
+                <h2 id="t-problema" className="tarjeta__titulo">
+                  Descripción
+                </h2>
+                <span className="problema__ubicacion">
+                  <MapPin size={14} aria-hidden /> {s.ubicacion}
+                  {s.referencia && <span className="texto-suave"> · {s.referencia}</span>}
+                </span>
+              </div>
+            </div>
+            <p className="descripcion">{s.descripcion}</p>
+            {s.impideUso && (
+              <p className="problema__impide">
+                <TriangleAlert size={15} aria-hidden /> Impide usar el ambiente o trabajar
+              </p>
+            )}
+            {s.evidencias.length > 0 && (
+              <div className="pila" style={{ gap: 10 }}>
+                <h3 className="problema__subtitulo">Evidencias</h3>
+                <Evidencias evidencias={s.evidencias} />
+              </div>
+            )}
+          </section>
+
+          <div className="detalle__conversacion">
+            <Conversacion s={s} alActualizar={recargar} />
+          </div>
         </div>
 
-        <aside className="tarjeta" aria-labelledby="t-lt" style={{ position: 'sticky', top: 80 }}>
+        {/* Seguimiento: lo más consultado, arriba a la derecha y visible al bajar */}
+        <aside className="tarjeta detalle__seguimiento" aria-labelledby="t-lt">
           <div className="tarjeta__cabecera">
             <h2 id="t-lt" className="tarjeta__titulo">
               Seguimiento

@@ -264,6 +264,13 @@
   color: var(--tinta-3);
 }
 
+.encabezado__extra {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 6px;
+}
+
 .encabezado__acciones {
   display: flex;
   flex-wrap: wrap;

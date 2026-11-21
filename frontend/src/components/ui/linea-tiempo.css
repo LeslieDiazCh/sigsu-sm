@@ -9,16 +9,16 @@
   --lt-suave: var(--primario-suave);
   position: relative;
   display: flex;
-  gap: 14px;
-  padding-bottom: 22px;
+  gap: 12px;
+  padding-bottom: 18px;
 }
 
 /* Conector vertical hacia el siguiente nodo */
 .lt__item::before {
   content: '';
   position: absolute;
-  left: 15px;
-  top: 32px;
+  left: 13px;
+  top: 30px;
   bottom: 2px;
   width: 2px;
   border-radius: 2px;
@@ -38,8 +38,8 @@
   position: relative;
   z-index: 1;
   flex: none;
-  width: 32px;
-  height: 32px;
+  width: 28px;
+  height: 28px;
   display: grid;
   place-items: center;
   border-radius: 50%;
@@ -51,15 +51,14 @@
 .lt__cuerpo {
   flex: 1;
   min-width: 0;
-  padding-top: 4px;
+  padding-top: 5px;
 }
 
 .lt__titulo {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
+  align-items: baseline;
   gap: 8px;
-  font-size: var(--texto-s);
+  font-size: var(--texto-xs);
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.05em;
@@ -68,8 +67,9 @@
 
 .lt__fecha {
   margin-left: auto;
+  white-space: nowrap;
   font-size: var(--texto-xs);
-  font-weight: 600;
+  font-weight: 500;
   text-transform: none;
   letter-spacing: 0;
   color: var(--tinta-3);
@@ -94,9 +94,10 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  margin-top: 6px;
+  margin-top: 4px;
   font-size: var(--texto-s);
   color: var(--tinta-2);
+  line-height: 1.4;
 }
 
 .lt__actor .avatar {
@@ -104,11 +105,9 @@
 }
 
 .lt__motivo {
-  margin-top: 8px;
-  padding: 10px 12px;
-  border-radius: 12px;
-  background: var(--superficie-2);
-  border: 1px solid var(--linea);
+  margin-top: 6px;
+  padding: 2px 0 2px 10px;
+  border-left: 2px solid var(--lt-suave);
   font-size: var(--texto-s);
   color: var(--tinta-2);
   white-space: pre-line;
@@ -116,7 +115,11 @@
 
 /* Estado actual: anillo que destaca */
 .lt__item--actual .lt__nodo {
-  box-shadow: 0 0 0 5px var(--lt-suave), 0 6px 16px color-mix(in srgb, var(--lt-color) 40%, transparent);
+  box-shadow: 0 0 0 4px var(--lt-suave), 0 6px 16px color-mix(in srgb, var(--lt-color) 40%, transparent);
+}
+
+.lt__item--actual .lt__titulo > span:first-child {
+  color: var(--lt-color);
 }
 
 /* Pasos que faltan: gris y conector punteado */
@@ -127,8 +130,27 @@
 .lt__item--futuro .lt__nodo {
   background: #fff;
   color: #9C97BB;
+  width: 20px;
+  height: 20px;
+  margin: 0 4px;
   border: 2px dashed #CFCAE6;
   box-shadow: none;
+}
+
+.lt__item--futuro .lt__nodo svg {
+  display: none;
+}
+
+.lt__item--futuro {
+  padding-bottom: 12px;
+}
+
+.lt__item--futuro .lt__cuerpo {
+  padding-top: 2px;
+}
+
+.lt__item--futuro::before {
+  top: 22px;
 }
 
 .lt__item--futuro::before {
@@ -142,9 +164,9 @@
 
 /* Eventos sin cambio de estado (reasignar, prioridad): nodo pequeño */
 .lt__item--menor .lt__nodo {
-  width: 24px;
-  height: 24px;
-  margin: 4px;
+  width: 22px;
+  height: 22px;
+  margin: 3px;
   background: #fff;
   color: var(--primario);
   border: 2px solid var(--primario-borde);

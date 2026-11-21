@@ -1,5 +1,5 @@
-// Documentos finales (Fases III y IV) en specs/documentos:
-//   PRU-01 Informe de pruebas · MAN-01 Manual de usuario · MAN-02 Manual técnico · INF-02 Informe final
+// Documentos finales en specs/documentos:
+//   PRU-01 Informe de pruebas · MAN-01 Manual de usuario · MAN-02 Manual técnico · INF-02 Informe final (Fases I a IV)
 // Requiere las capturas (npm run capturas) y los diagramas (npm run diagramas). Uso: npm run final
 import { existsSync } from 'node:fs'
 import { dirname, join } from 'node:path'
@@ -7,21 +7,21 @@ import { fileURLToPath } from 'node:url'
 import { Paragraph } from 'docx'
 import { campo, guardarDocx, h1, h2, imagen, lista, p, pieFigura, portada, t, tabla } from './formato.mjs'
 import { epicas, historias } from './datos-historias.mjs'
-import { HERRAMIENTA, problemas, reglasIA, RESPONSABLE, usosIA } from './generar-proyecto.mjs'
+import { actores, componentes, HERRAMIENTA, incluye, noIncluye, objetivosEspecificos, problemas, reglasIA, RESPONSABLE, restricciones, rf, rnf, supuestos, usosIA } from './generar-proyecto.mjs'
 
 const AQUI = dirname(fileURLToPath(import.meta.url))
 const DOCS = join(AQUI, '..', 'documentos')
 const DG = (n) => join(AQUI, 'diagramas', `${n}.png`)
 const CAP = (n) => join(AQUI, 'capturas', `${n}.png`)
-const VERSION_FINAL = 'Versión 2.0 · 17/11/2026'
+const VERSION_FINAL = 'Versión 2.1 · 21/11/2026'
 
 // Estado del despliegue. Cambiar a true cuando https://sigsu-sm.vercel.app permita iniciar sesión.
-const BACKEND_EN_LINEA = false
+const BACKEND_EN_LINEA = true
 const URL_APP = 'https://sigsu-sm.vercel.app'
 const URL_API = 'https://sigsu-sm-api.onrender.com'
 const REPOSITORIO = 'https://github.com/LeslieDiazCh/sigsu-sm'
 
-const PRUEBAS_BACKEND = 54
+const PRUEBAS_BACKEND = 56
 const PRUEBAS_FRONTEND = 32
 const TOTAL_PRUEBAS = PRUEBAS_BACKEND + PRUEBAS_FRONTEND
 const escenarios = historias.reduce((a, h) => a + h.escenarios.length, 0)
@@ -48,7 +48,7 @@ const guardar = (nombre, hijos) => guardarDocx(join(DOCS, nombre), hijos)
 // Datos compartidos por varios documentos
 const tiposDePrueba = [
   ['Unitarias (backend)', 'JUnit 5 y AssertJ', '27', 'Máquina de estados, plazos, días hábiles y límite de intentos'],
-  ['Integración y API (backend)', 'Spring Boot Test, MockMvc y Testcontainers (MySQL 8.4)', '24', 'Inicio de sesión, flujo de 6 estados, permisos, asistente'],
+  ['Integración y API (backend)', 'Spring Boot Test, MockMvc y Testcontainers (MySQL 8.4)', '26', 'Inicio de sesión, flujo de 6 estados, permisos, evidencias, ubicaciones y asistente'],
   ['Seguridad de la API', 'MockMvc con Spring Security', '3', 'Token CSRF y cabeceras de seguridad'],
   ['Unitarias (frontend)', 'Vitest', '21', 'Validaciones del cliente y cliente HTTP'],
   ['Componentes (frontend)', 'Vitest y Testing Library', '11', 'Campo de formulario, registro en dos pasos y asistente'],
@@ -85,10 +85,24 @@ const defectos = [
   ['Dos pestañas mostraban cuentas distintas con una sola sesión', 'Uso real durante la preparación de la demostración', 'Las pestañas se sincronizan al iniciar o cerrar sesión'],
   ['Vulnerabilidad moderada en la librería de avatares', 'npm audit', 'Se actualizó la dependencia'],
   ['Versión del servidor web expuesta y cabeceras ausentes en archivos estáticos', 'Escaneo con OWASP ZAP', 'Se ocultó la versión y se completaron las cabeceras'],
+  ['El análisis de seguridad marcaba enlaces HTTP del informe de ZAP', 'Pipeline de seguridad en GitHub', 'Los informes generados se excluyeron del análisis del código'],
+  ['El despliegue en la nube se cancelaba por tiempo de espera', 'Logs de Render: la revisión de salud esperaba más de 2 minutos al servidor de correo', 'La salud del servicio ya no depende del correo y el correo sale por la API HTTPS de Brevo, porque la plataforma bloquea los puertos SMTP'],
+  ['Las evidencias se perdían al reiniciar el servidor en la nube', 'Revisión de las limitaciones del plan gratuito', 'Las evidencias se guardan en la base de datos'],
+  ['Las ubicaciones de ejemplo no correspondían a la facultad real', 'Revisión de los datos con la usuaria', 'Ubicaciones reales de la FISI: pabellón antiguo, pabellón nuevo y áreas comunes'],
+  ['"Laboratorio 10" aparecía antes que "Laboratorio 6"', 'Revisión del formulario de registro', 'Las ubicaciones se ordenan de forma natural'],
 ]
 const estadoDespliegue = BACKEND_EN_LINEA
-  ? `La aplicación está publicada en ${URL_APP}.`
+  ? `La aplicación está publicada en ${URL_APP}. El frontend está en Vercel, la API en Render (${URL_API}), la base de datos en Aiven y el correo sale por Brevo. Cada cambio aprobado en la rama main se despliega de forma automática.`
   : `El frontend está publicado en ${URL_APP}. El backend está configurado en Render (${URL_API}) y su puesta en línea se encuentra en verificación; el sistema completo se demuestra en contenedores con el comando docker compose --profile app up -d.`
+
+// Panorama de otras formas de exponer una API (el enunciado pide GraphQL, gRPC, webhooks y API Gateway)
+const otrasApis = [
+  ['REST (elegido)', 'Recursos identificados por URL y métodos HTTP; datos en JSON', 'Aplicaciones web con un navegador como cliente', 'Toda la API: 63 endpoints documentados con OpenAPI. Es lo que pide el enunciado y el navegador lo consume con fetch'],
+  ['GraphQL', 'Un solo endpoint; el cliente pide exactamente los campos que necesita', 'Muchas vistas que combinan datos de varios recursos', 'No se usó: cada vista ya recibe un DTO a su medida, y agregaría complejidad en la caché y en los permisos por campo'],
+  ['gRPC', 'Contratos con Protocol Buffers sobre HTTP/2, en formato binario', 'Comunicación rápida entre microservicios', 'No aplica: hay un solo backend y el navegador no usa gRPC de forma directa'],
+  ['Webhooks', 'El sistema avisa a otro sistema con una petición HTTP cuando ocurre un evento', 'Integración con sistemas externos, como el académico', 'Preparado: los eventos de cada solicitud ya alimentan canales de notificación; un webhook sería un canal más, sin tocar el flujo'],
+  ['API Gateway', 'Punto de entrada único que enruta, autentica y limita las peticiones', 'Varios servicios o instancias detrás de una dirección', 'En forma ligera: Vercel reenvía /api al backend y el backend limita los intentos y agrega las cabeceras. Con varias instancias se usaría un gateway dedicado'],
+]
 
 // =====================================================================================
 // PRU-01 Informe de pruebas
@@ -99,7 +113,7 @@ async function pru01() {
     ['HU-01 Iniciar sesión', 'Inicio de sesión correcto · Credenciales incorrectas · Bloqueo tras tres intentos fallidos', 'AutenticacionApiTest'],
     ['HU-02 Crear cuenta', 'Correo no institucional', 'Registro.test.jsx · validaciones.test.js'],
     ['HU-07 Registrar solicitud', 'Registro correcto · Datos incompletos', 'FlujoSolicitudApiTest'],
-    ['HU-09 Adjuntar evidencias', 'Archivo no permitido · Archivo demasiado grande', 'validaciones.test.js'],
+    ['HU-09 Adjuntar evidencias', 'Archivo no permitido · Archivo demasiado grande · Adjuntar y descargar una evidencia', 'validaciones.test.js · FlujoSolicitudApiTest'],
     ['HU-12 Detalle y línea de tiempo', 'Consultar el avance · Solicitud de otra persona', 'FlujoSolicitudApiTest'],
     ['HU-13 Solicitudes por evaluar', 'Iniciar la evaluación · Solicitud de otra área', 'FlujoSolicitudApiTest'],
     ['HU-14 Asignar técnico y prioridad', 'Asignar al técnico sugerido', 'FlujoSolicitudApiTest · MaquinaEstadosTest · SolicitudPlazosTest'],
@@ -148,7 +162,7 @@ async function pru01() {
       ['DiasHabilesTest', 'Unitaria', 'Días hábiles del cierre automático, sin sábados ni domingos', '5'],
       ['LimiteIntentosFilterTest', 'Unitaria', 'Límite de intentos por IP en las rutas de acceso (429)', '3'],
       ['AutenticacionApiTest', 'Integración y API', 'Inicio de sesión, cookie HttpOnly, 401, 400 con error por campo, bloqueo (423) y 403 por rol', '7'],
-      ['FlujoSolicitudApiTest', 'Integración y API', 'Recorrido completo de los 6 estados guardado en MySQL, y los códigos 400, 403, 404 y 409', '9'],
+      ['FlujoSolicitudApiTest', 'Integración y API', 'Recorrido completo de los 6 estados guardado en MySQL; códigos 400, 403, 404 y 409; evidencia guardada en la base de datos; ubicaciones de la FISI en orden', '11'],
       ['AsistenteApiTest', 'Integración y API', 'Respuestas del asistente con enlaces, solicitudes ajenas no reveladas, límite de mensajes (429)', '7'],
       ['SeguridadApiTest', 'Seguridad', 'Petición sin token CSRF rechazada, flujo del navegador con el token, cabeceras de seguridad', '3'],
       ['SigsuApplicationTests', 'Arranque', 'La aplicación arranca con todas las migraciones aplicadas', '1'],
@@ -177,6 +191,7 @@ async function pru01() {
       ['Asistente', 'Pregunta, respuesta con enlaces y navegación al detalle', 'Aprobado'],
       ['Correos', 'Recuperación de contraseña y alerta de solicitud vencida recibidos en el buzón de prueba', 'Aprobado'],
       ['Sistema completo en contenedores', 'Inicio de sesión y consultas a través del servidor web con las cabeceras de seguridad', 'Aprobado'],
+      ['Sistema en producción', `Salud del servicio, inicio de sesión, token CSRF y cabeceras de seguridad en ${URL_APP}`, 'Aprobado'],
     ], [26, 54, 20]),
     ...figura(CAP('mk-19-usuarios-movil'), 200, 'Tabla de administración mostrada como fichas en celular'),
 
@@ -253,7 +268,7 @@ async function man01() {
 
     h1('2. Ingresar al sistema'),
     h2('2.1. Iniciar sesión'),
-    ...paso(['Abre la dirección del sistema en tu navegador.', 'Escribe tu correo institucional y tu contraseña.', 'Presiona "Ingresar". El sistema te lleva al inicio de tu rol.']),
+    ...paso([`Abre ${URL_APP} en tu navegador.`, 'Escribe tu correo institucional y tu contraseña.', 'Presiona "Ingresar". El sistema te lleva al inicio de tu rol.']),
     ...figura(CAP('mk-01-login'), 480, 'Pantalla de acceso'),
     p('Después de 3 intentos fallidos la cuenta se bloquea 15 minutos por seguridad. Puedes esperar o recuperar tu contraseña.'),
     h2('2.2. Crear una cuenta'),
@@ -273,14 +288,14 @@ async function man01() {
     ...paso([
       'En el menú, presiona "Registrar solicitud".',
       'Paso 1: elige qué necesitas. Las opciones están agrupadas por el área que las atiende.',
-      'Paso 2: indica la sede, el edificio, el piso y el ambiente; describe el problema con al menos 20 caracteres. Si el problema impide usar el ambiente, márcalo: la prioridad sube a Alta. Puedes adjuntar hasta 3 fotos o PDF de 5 MB.',
+      'Paso 2: indica la sede, el edificio, el piso y el ambiente (por ejemplo, Ciudad Universitaria › FISI – Pabellón antiguo › Piso 2 › Aula 204 AP; las aulas del pabellón nuevo terminan en NP). Describe el problema con al menos 20 caracteres. Si el problema impide usar el ambiente, márcalo: la prioridad sube a Alta. Puedes adjuntar hasta 3 fotos o PDF de 5 MB.',
       'Paso 3: revisa el resumen y presiona "Registrar solicitud".',
       'Anota el código que aparece (por ejemplo, SOL-2026-000041). También te llega por correo.',
     ]),
     ...figura(CAP('mk-04-registrar-paso1'), 480, 'Registrar solicitud, paso 1'),
     p('Si ya existe una solicitud abierta parecida en el mismo ambiente, el sistema te avisa. Puedes seguir esa solicitud en lugar de crear otra, o continuar si es un problema distinto.'),
     h2('3.2. Seguir tus solicitudes'),
-    p('En "Mis solicitudes" están todas tus solicitudes, con filtros y búsqueda. Al abrir una, ves sus datos, los comentarios y la línea de tiempo: qué pasó, quién lo hizo y qué pasos faltan.'),
+    p('En "Mis solicitudes" están todas tus solicitudes, con filtros y búsqueda. Al abrir una, arriba ves su estado, prioridad y plazo; a la derecha, el seguimiento: qué pasó, quién lo hizo y qué pasos faltan; y a la izquierda, el solicitante, el responsable, las fechas, la descripción y la conversación.'),
     ...figura(CAP('mk-07-detalle-solicitud'), 480, 'Detalle de una solicitud con su línea de tiempo'),
     ...tablaN('Estados de una solicitud', ['Estado', 'Qué significa'], [
       ['Registrada', 'Se recibió y espera a un supervisor'],
@@ -362,7 +377,8 @@ async function man01() {
 
     h1('10. Preguntas frecuentes'),
     ...tablaN('Preguntas frecuentes', ['Pregunta', 'Respuesta'], [
-      ['No me llega el correo de confirmación', 'Revisa la carpeta de correo no deseado. Desde la pantalla de acceso puedes pedir que se reenvíe'],
+      ['No me llega el correo de confirmación', 'Revisa la carpeta de correo no deseado (Spam) y marca el mensaje como "No es spam" para recibir los siguientes. Desde la pantalla de acceso puedes pedir que se reenvíe'],
+      ['La página tarda en cargar la primera vez', 'Si nadie usó el sistema en los últimos 15 minutos, el servidor tarda cerca de un minuto en responder. Espera y vuelve a intentar'],
       ['Mi cuenta está bloqueada', 'Espera 15 minutos o recupera tu contraseña'],
       ['Me equivoqué al registrar una solicitud', 'Agrega un comentario explicando el cambio; el supervisor puede corregir la categoría al evaluar'],
       ['No veo una solicitud de un compañero', 'Cada persona ve solo sus solicitudes. Si es el mismo problema, usa "Seguir" cuando el sistema te avise del posible duplicado'],
@@ -396,7 +412,7 @@ async function man02() {
     h1('2. Estructura del repositorio'),
     ...tablaN('Carpetas', ['Ruta', 'Contenido'], [
       ['backend/', 'API REST. Paquete pe.edu.unmsm.sigsu con un módulo por dominio'],
-      ['backend/src/main/resources/db/migration', 'Migraciones Flyway (esquema y catálogos iniciales)'],
+      ['backend/src/main/resources/db/migration', 'Migraciones Flyway: V1 esquema, V2 catálogos iniciales, V3 archivos en la base de datos, V4 ubicaciones de la FISI'],
       ['frontend/src/app', 'Rutas, sesión y layouts'],
       ['frontend/src/features', 'Vistas por funcionalidad: auth, solicitudes, gestion, admin, perfil, notificaciones, asistente'],
       ['frontend/src/components/ui', 'Componentes reutilizables'],
@@ -424,13 +440,16 @@ async function man02() {
       ['DB_SSL_MODE', 'Cifrado de la conexión a MySQL', 'PREFERRED en local; REQUIRED en la nube'],
       ['JWT_SECRET', 'Firma de los tokens de sesión, en Base64 (mínimo 32 bytes)', 'Se genera con openssl rand -base64 48'],
       ['SPRING_PROFILES_ACTIVE', 'Perfil: dev, test, prod y demo', 'prod,demo en la nube'],
-      ['MAIL_HOST, MAIL_PORT, MAIL_USERNAME, MAIL_PASSWORD, MAIL_AUTH, MAIL_STARTTLS, MAIL_FROM', 'Envío de correo', 'Mailpit en local; SMTP de Brevo en la nube'],
+      ['MAIL_HOST, MAIL_PORT, MAIL_USERNAME, MAIL_PASSWORD, MAIL_AUTH, MAIL_STARTTLS', 'Envío de correo por SMTP', 'Mailpit en local'],
+      ['BREVO_API_KEY', 'Envío de correo por la API HTTPS de Brevo; si está definida, reemplaza al SMTP', 'Clave de API de Brevo (la nube gratuita bloquea SMTP)'],
+      ['MAIL_FROM', 'Remitente de los correos', 'Correo verificado en Brevo'],
       ['APP_FRONTEND_URL', 'Dirección pública del frontend (enlaces de los correos y CORS)', URL_APP],
       ['APP_DOMINIOS_PERMITIDOS', 'Dominios de correo que pueden crear cuenta', 'unmsm.edu.pe'],
       ['APP_LIMITE_INTENTOS', 'Peticiones por minuto y por IP a las rutas de acceso', '10'],
       ['DEMO_PASSWORD', 'Contraseña de las cuentas de demostración (perfiles dev y demo)', 'Definida por quien despliega'],
       ['GEMINI_API_KEY, GEMINI_MODEL', 'Asistente con IA; sin clave responde el modo guiado', 'Clave de Google AI Studio'],
       ['MANAGEMENT_OPENTELEMETRY_TRACING_EXPORT_OTLP_ENDPOINT', 'Destino de las trazas; sin definir no se exportan', 'http://localhost:4318/v1/traces'],
+      ['OTLP_METRICAS', 'Enviar también las métricas por OTLP (Prometheus las lee igual en /actuator/prometheus)', 'false'],
     ], [36, 36, 28]),
     ...tablaN('Perfiles de ejecución', ['Perfil', 'Uso', 'Particularidades'], [
       ['dev', 'Desarrollo local (por defecto)', 'Cuentas y solicitudes de demostración, reinicio automático'],
@@ -473,9 +492,9 @@ async function man02() {
     p(estadoDespliegue),
     ...tablaN('Servicios', ['Pieza', 'Servicio', 'Configuración'], [
       ['Frontend', 'Vercel', 'Carpeta raíz frontend; vercel.json define el reenvío de /api y las cabeceras de seguridad'],
-      ['Backend', 'Render, servicio web con Docker', 'Carpeta raíz backend; variables de entorno de la sección 4; ruta de salud /actuator/health; despliegue automático desactivado'],
+      ['Backend', 'Render, servicio web con Docker', 'Carpeta raíz backend; variables de entorno de la sección 4; ruta de salud /actuator/health; lo despliega el pipeline con un Deploy Hook'],
       ['Base de datos', 'Aiven for MySQL', 'Plan gratuito; conexión cifrada obligatoria'],
-      ['Correo', 'Brevo', 'SMTP con usuario y clave; remitente verificado'],
+      ['Correo', 'Brevo', 'API transaccional por HTTPS con BREVO_API_KEY; remitente verificado'],
       ['Pipeline', 'GitHub Actions', 'Secreto RENDER_DEPLOY_HOOK_URL y variable BACKEND_URL'],
     ], [16, 26, 58]),
     p('El frontend y la API comparten la misma dirección pública gracias al reenvío de Vercel. Por eso la cookie de sesión puede ser SameSite=Strict y no hace falta abrir CORS.', { parrafo: { spacing: { before: 120 } } }),
@@ -503,10 +522,13 @@ async function man02() {
       ['423', 'Cuenta bloqueada temporalmente'],
       ['429', 'Demasiados intentos o mensajes'],
     ], [22, 78]),
+    h2('8.1. Otras formas de exponer una API'),
+    p('Además de REST se evaluaron GraphQL, gRPC, webhooks y un API Gateway. La tabla resume cómo funciona cada uno, cuándo conviene y la decisión tomada en el sistema.'),
+    ...tablaN('REST frente a otras opciones', ['Opción', 'Cómo funciona', 'Cuándo conviene', 'En SIGSU-SM'], otrasApis, [14, 26, 22, 38]),
 
     h1('9. Modelo de datos'),
     ...figura(DG('dg-06-entidad-relacion'), 600, 'Modelo entidad-relación'),
-    p('El esquema tiene 17 tablas. Los cambios se hacen siempre con una migración nueva en db/migration (V3__..., V4__...); nunca se edita una migración ya aplicada.'),
+    p('El esquema tiene 18 tablas, creadas por 4 migraciones. Los cambios se hacen siempre con una migración nueva en db/migration (V5__..., V6__...); nunca se edita una migración ya aplicada. Las evidencias se guardan en la tabla archivo, porque el disco del servidor en la nube es temporal.'),
     ...figura(DG('dg-07-estados'), 330, 'Estados de la solicitud'),
 
     h1('10. Seguridad'),
@@ -559,155 +581,255 @@ async function man02() {
       ['Las pruebas del backend no encuentran Docker', 'Docker Desktop está cerrado'],
       ['Una petición devuelve 403 al guardar', 'Falta el token CSRF. El cliente HTTP del frontend lo envía solo; revisar que la petición pase por él'],
       ['En la nube la primera carga tarda', 'El backend gratuito estaba suspendido; vuelve en cerca de un minuto'],
+      ['En la nube no salen los correos', 'Falta BREVO_API_KEY o el remitente no está verificado en Brevo. El log muestra "Brevo rechazó el correo" con el código HTTP'],
+      ['Los correos llegan a Spam', 'El dominio unmsm.edu.pe solo autoriza a los servidores de Google. En una operación real se autentica en Brevo un dominio propio del sistema'],
     ], [40, 60]),
   ]
   await guardar('MAN-02_Manual_tecnico.docx', hijos)
 }
 
 // =====================================================================================
-// INF-02 Informe final (Fases III y IV)
+// INF-02 Informe final: el proyecto completo, Fases I a IV
 // =====================================================================================
 async function inf02() {
   reiniciar()
+  const secciones = [
+    'Datos generales', 'Problema y justificación', 'Objetivos', 'Usuarios y alcance', 'Requerimientos', 'Plan de trabajo y fases',
+    'Especificación', 'Arquitectura', 'Diseño de la interfaz', 'Frontend', 'Backend y API', 'Base de datos', 'Seguridad', 'Pruebas',
+    'Integración y despliegue continuos', 'Nube', 'Observabilidad', 'Resultados', 'Lecciones aprendidas y trabajo futuro',
+    'Uso responsable de inteligencia artificial', 'Anexos',
+  ]
+  const alcance = [...incluye.slice(0, -1), 'Asistente que responde consultas con IA usando solo los datos que el usuario puede ver.', incluye.at(-1)]
+  const fueraDeAlcance = noIncluye.filter((x) => !x.startsWith('Asistente'))
+
   const hijos = [
-    ...portada('Informe final · Fases III y IV', VERSION_FINAL),
+    ...portada('Informe final', VERSION_FINAL),
+    h1('Contenido'),
+    ...lista(secciones, true),
+    new Paragraph({ pageBreakBefore: true, children: [] }),
+
     h1('1. Datos generales'),
     ...tablaN('Datos del proyecto', ['Elemento', 'Detalle'], [
       ['Proyecto', 'Sistema Web Inteligente para la Gestión Integral de Servicios Universitarios'],
-      ['Nombre del sistema', 'SIGSU-SM'],
+      ['Nombre del sistema', 'SIGSU-SM (Sistema Integral de Gestión de Servicios Universitarios – San Marcos)'],
       ['Curso', 'Taller de construcción de software web'],
       ['Integrante', RESPONSABLE],
+      ['Aplicación en línea', URL_APP],
       ['Repositorio', REPOSITORIO],
-      ['Aplicación', URL_APP],
+      ['Alcance del informe', 'Las cuatro fases del proyecto: análisis y especificación, construcción, APIs y DevOps, y calidad y entrega'],
     ], [28, 72]),
 
-    h1('2. Problema'),
-    p('Las solicitudes de servicios de la universidad llegan por correo, formularios, llamadas o sistemas separados. Eso provoca pedidos perdidos o duplicados, falta de seguimiento y de trazabilidad, desconocimiento del responsable y ausencia de indicadores para medir el servicio.'),
-    ...tablaN('Problemas planteados y respuesta del sistema', ['Problema', 'Consecuencia', 'Respuesta de SIGSU-SM'], problemas, [26, 34, 40]),
+    h1('2. Problema y justificación'),
+    p('En la universidad, las solicitudes de mantenimiento, soporte informático, trámites y reservas de ambientes llegan por correo, formularios, llamadas o sistemas independientes. Esta dispersión provoca pedidos perdidos o duplicados, falta de seguimiento y de trazabilidad, desconocimiento del responsable, poca información sobre los tiempos de atención y ausencia de indicadores para medir el servicio.'),
+    ...tablaN('Problemas identificados y respuesta del sistema', ['Problema', 'Consecuencia actual', 'Respuesta de SIGSU-SM'], problemas, [26, 34, 40]),
+    campo('Institucional', 'Un canal único con responsables y plazos reduce los pedidos perdidos o repetidos y mejora la percepción del servicio.'),
+    campo('Operativa', 'Los supervisores reparten la carga con datos, detectan vencimientos a tiempo y miden el desempeño de cada área.'),
+    campo('Tecnológica', 'Una aplicación web funciona en cualquier dispositivo sin instalación y se integra con el correo institucional.'),
+    campo('Académica', 'El proyecto recorre el ciclo completo de construcción de software web: especificar, diseñar, construir, integrar, probar, asegurar, desplegar, monitorear y mejorar.'),
 
-    h1('3. Solución propuesta'),
-    p('SIGSU-SM es un canal único para registrar, gestionar, priorizar, atender y monitorear las solicitudes. Cada solicitud tiene un código, un responsable, una fecha límite según su prioridad y un historial completo. El sistema trabaja con cuatro roles y entrega al supervisor los nueve indicadores pedidos.'),
-    ...tablaN('Funciones inteligentes', ['Función', 'Qué hace'], [
-      ['Prioridad sugerida', 'Propone la prioridad según la categoría y si el problema impide usar el ambiente'],
-      ['Detección de duplicados', 'Avisa si ya hay una solicitud abierta parecida en el mismo ambiente'],
-      ['Técnico sugerido', 'Propone al técnico del área con menor carga'],
-      ['Alertas de vencimiento', 'Avisa en la aplicación y por correo cuando una solicitud está por vencer o venció'],
-      ['Cierre automático', 'Cierra las solicitudes resueltas sin respuesta a los 3 días hábiles'],
-      ['Asistente', 'Responde consultas con IA usando solo los datos que el usuario puede ver'],
-    ], [28, 72]),
+    h1('3. Objetivos'),
+    h2('3.1. Objetivo general'),
+    p('Desarrollar una aplicación web full stack que permita registrar, gestionar, priorizar, atender y monitorear las solicitudes de servicios universitarios, garantizando usabilidad, seguridad, calidad, rendimiento y disponibilidad.'),
+    h2('3.2. Objetivos específicos'),
+    ...lista(objetivosEspecificos, true),
 
-    h1('4. Arquitectura'),
-    p('Se adoptó la arquitectura propuesta: una aplicación React que consume por HTTPS una API REST en Spring Boot, con persistencia en MySQL, rodeada de Git, Docker, CI/CD, nube y observabilidad.'),
-    ...figura(DG('dg-02-arquitectura'), 360, 'Arquitectura de la solución'),
-    ...figura(DG('dg-04-modulos'), 600, 'Módulos del backend'),
+    h1('4. Usuarios y alcance'),
+    ...figura(DG('dg-01-contexto'), 560, 'Diagrama de contexto del sistema'),
+    ...tablaN('Actores del sistema', ['Actor', 'Tipo', 'Descripción', 'Necesidad principal', 'Uso y dispositivo'], actores, [15, 13, 27, 27, 18]),
+    h2('4.1. Incluye'),
+    ...lista(alcance),
+    h2('4.2. No incluye'),
+    ...lista(fueraDeAlcance),
+    h2('4.3. Supuestos y restricciones'),
+    ...lista([...supuestos, ...restricciones]),
 
-    h1('5. Historias de usuario'),
-    p(`La especificación tiene ${epicas.length} épicas, ${historias.length} historias de usuario y ${escenarios} escenarios BDD. En esta etapa se agregó la historia HU-40 (asistente) y se ampliaron HU-25 y HU-26 para que las alertas lleguen también por correo; en ambos casos se actualizó primero la especificación y después el código.`),
+    h1('5. Requerimientos'),
+    ...tablaN('Requerimientos funcionales', ['ID', 'Requerimiento', 'Historias'], rf, [10, 68, 22]),
+    ...tablaN('Requerimientos no funcionales', ['ID', 'Atributo', 'Requerimiento'], rnf, [10, 17, 73]),
+
+    h1('6. Plan de trabajo y fases'),
+    p('El proyecto siguió las cuatro fases del enunciado. Cada fase dejó un producto verificable y sus documentos.'),
+    ...tablaN('Fases del proyecto', ['Fase', 'Producto', 'Documentos y evidencias', 'Estado'], [
+      ['I. Análisis, especificación y prototipo', 'Diseño y especificación', 'PRY-01 a PRY-06 y ESP-01 a ESP-08', 'Cumplida'],
+      ['II. Construcción full stack', 'MVP funcional (semana 10)', 'INF-01 y exposición parcial', 'Cumplida'],
+      ['III. APIs, nube, DevOps y seguridad', 'Release candidate', 'Pipeline, contenedores, revisión OWASP y despliegue', 'Cumplida'],
+      ['IV. Calidad, rendimiento, observabilidad y entrega', 'Release final (semana 16)', 'PRU-01, MAN-01, MAN-02 e INF-02', 'Cumplida'],
+    ], [30, 22, 34, 14]),
+    p('La forma de trabajo fue la del desarrollo dirigido por especificaciones: ninguna funcionalidad se programó sin su historia de usuario y sus escenarios Dado/Cuando/Entonces, y cada cambio a una historia aprobada se propuso antes de implementarse.'),
+
+    h1('7. Especificación'),
+    p(`La especificación tiene ${epicas.length} épicas, ${historias.length} historias de usuario priorizadas con MoSCoW y ${escenarios} escenarios BDD escritos en Gherkin. Durante las Fases III y IV se agregó la historia HU-40 (asistente) y se ampliaron HU-25 y HU-26 para que las alertas lleguen también por correo; en ambos casos se actualizó primero la especificación y después el código. El detalle está en ESP-01 a ESP-08.`),
+    ...tablaN('Épicas', ['Épica', 'Módulo del enunciado', 'HU'],
+      epicas.map((e) => [`${e.id} ${e.nombre}`, e.modulo, String(historias.filter((h) => h.epica === e.id).length)]), [40, 48, 12]),
     ...figura(DG('gr-01-historias-prioridad'), 560, 'Historias de usuario por épica y prioridad'),
 
-    h1('6. Frontend'),
-    p('El frontend es una aplicación de una sola página en React, organizada por funcionalidades y con componentes reutilizables. En esta etapa se pulieron todas las vistas con una auditoría automática en escritorio y celular.'),
-    ...figura(CAP('mk-03-inicio-solicitante'), 480, 'Inicio del solicitante'),
-    ...figura(CAP('mk-18-asistente'), 480, 'Asistente'),
-    ...tablaN('Mejoras de la interfaz en esta etapa', ['Mejora', 'Detalle'], [
+    h1('8. Arquitectura'),
+    p('Se adoptó la arquitectura propuesta por el enunciado: una aplicación React que consume por HTTPS una API REST en Spring Boot, con persistencia en MySQL, rodeada de Git, Docker, CI/CD, nube y observabilidad. El backend es un monolito modular: un solo desplegable dividido en módulos por dominio.'),
+    ...figura(DG('dg-02-arquitectura'), 360, 'Arquitectura de la solución'),
+    ...tablaN('Componentes y tecnologías', ['Componente', 'Tecnología', 'Responsabilidad'], componentes, [18, 47, 35]),
+    ...figura(DG('dg-04-modulos'), 600, 'Módulos del backend'),
+    ...tablaN('Decisiones principales', ['Decisión', 'Elección', 'Motivo'], [
+      ['Estilo', 'Monolito modular por dominio', 'Simple de desplegar y ordenado para crecer'],
+      ['Reglas de negocio', 'Solo en el backend (máquina de estados)', 'Nadie puede saltarse pasos llamando directo a la API'],
+      ['Sesión', 'JWT en cookie HttpOnly', 'El token no es accesible desde JavaScript'],
+      ['Errores', 'Problem Details con identificador de traza', 'Mensajes claros para el usuario y trazabilidad técnica'],
+      ['Base de datos', 'MySQL con migraciones Flyway', 'Esquema versionado y reproducible en cada ambiente'],
+      ['Notificaciones', 'Eventos de dominio asíncronos', 'El registro no espera al correo; se agregan canales sin tocar el flujo'],
+      ['Evidencias', 'Guardadas en la base de datos', 'El disco del servidor en la nube se borra al reiniciar'],
+      ['Correo en la nube', 'API HTTPS de Brevo', 'La plataforma gratuita bloquea los puertos SMTP'],
+    ], [18, 34, 48]),
+
+    h1('9. Diseño de la interfaz'),
+    p('El diseño partió de wireframes sin color y llegó a mockups con la identidad visual del sistema: fondo lavanda, menú lateral de vidrio, tarjetas blancas, tipografía Plus Jakarta Sans y la paleta violeta. Las vistas se adaptan a computadora, tableta y celular.'),
+    ...figura(CAP('wf-04-registrar-paso1'), 480, 'Wireframe: registrar solicitud'),
+    ...figura(CAP('mk-01-login'), 480, 'Inicio de sesión'),
+    ...figura(CAP('mk-07-detalle-solicitud'), 480, 'Detalle de una solicitud con su seguimiento'),
+    ...figura(CAP('mk-16-inicio-movil'), 200, 'Inicio en celular'),
+    ...tablaN('Mejoras de la interfaz en las Fases III y IV', ['Mejora', 'Detalle'], [
+      ['Detalle de la solicitud', 'El seguimiento quedó arriba a la derecha y siempre visible; los datos en una cuadrícula y la descripción sin datos repetidos'],
       ['Tablas como fichas en celular', 'Cada fila se reorganiza como una ficha con la etiqueta de cada dato'],
       ['Columna de acción fija', 'El botón principal de cada fila queda siempre a la vista'],
       ['Sesión sincronizada entre pestañas', 'Al iniciar o cerrar sesión en una pestaña, las demás se actualizan'],
       ['Asistente', 'Panel de conversación disponible en todas las vistas internas'],
-      ['Acceso', 'Fotografía del campus, logo institucional y registro en dos pasos'],
+      ['Ubicaciones reales', 'La FISI con su pabellón antiguo (AP), su pabellón nuevo (NP) y sus áreas comunes'],
     ], [32, 68]),
 
-    h1('7. Backend y API'),
-    p('El backend tiene 116 clases en 9 módulos y expone 63 endpoints REST documentados con OpenAPI. Cada módulo se organiza en las capas propuestas: controlador, servicio y repositorio, con DTO y Bean Validation.'),
+    h1('10. Frontend'),
+    p('El frontend es una aplicación de una sola página en React, organizada por funcionalidades. Cada vista obtiene sus datos de la API mediante un cliente fetch único y reutiliza los componentes de la carpeta components/ui.'),
+    ...tablaN('Conceptos de React aplicados', ['Concepto', 'Ejemplo en el código'], [
+      ['Componentes y props', 'Boton, Campo, Modal, Insignias y LineaTiempo, configurados por props'],
+      ['State y eventos', 'Formulario de registro en tres pasos con validación al salir de cada campo'],
+      ['Listas y renderizado condicional', 'Tablas generadas desde arreglos; acciones que dependen del rol y del estado'],
+      ['Context y hooks propios', 'Sesión y avisos con Context; useCarga cancela la petición anterior'],
+      ['Enrutamiento', 'React Router con guardas por rol'],
+      ['Almacenamiento', 'Cookie HttpOnly para la sesión y sessionStorage para el borrador de la solicitud'],
+    ], [32, 68]),
+    ...figura(DG('gr-04-hooks-react'), 460, 'Uso de hooks de React en el frontend'),
+    ...figura(CAP('mk-18-asistente'), 460, 'Asistente'),
+
+    h1('11. Backend y API'),
+    p('El backend tiene 9 módulos, cada uno con las capas propuestas: controlador, servicio y repositorio, con DTO y Bean Validation. Expone 63 endpoints REST bajo /api/v1, documentados con OpenAPI.'),
     ...figura(DG('dg-03-capas'), 420, 'Capas del backend'),
     ...figura(DG('gr-02-endpoints-modulo'), 460, 'Endpoints por módulo'),
-    ...figura(CAP('mk-ev-07-swagger'), 480, 'Documentación interactiva de la API'),
-    h2('7.1. Asistente'),
-    ...figura(DG('dg-16-asistente'), 520, 'Funcionamiento del asistente'),
+    ...figura(CAP('mk-ev-07-swagger'), 460, 'Documentación interactiva de la API'),
+    h2('11.1. Otras formas de exponer una API'),
+    p('Además de REST se evaluaron GraphQL, gRPC, webhooks y un API Gateway.'),
+    ...tablaN('REST frente a otras opciones', ['Opción', 'Cómo funciona', 'Cuándo conviene', 'En SIGSU-SM'], otrasApis, [14, 26, 22, 38]),
+    h2('11.2. Asistente'),
+    ...figura(DG('dg-16-asistente'), 500, 'Funcionamiento del asistente'),
     p('El asistente consulta los datos con los permisos del usuario y pide la respuesta a un modelo de IA. Si el servicio de IA no está disponible, responde un modo guiado, de manera que la función nunca queda fuera de servicio.'),
 
-    h1('8. Base de datos'),
+    h1('12. Base de datos'),
     ...figura(DG('dg-06-entidad-relacion'), 600, 'Modelo entidad-relación'),
-    p('La base de datos MySQL tiene 17 tablas y 21 claves foráneas, creadas con migraciones Flyway. La tabla historial_estado registra cada transición con su usuario, fecha y motivo, que es lo que da la trazabilidad.'),
+    p('La base de datos MySQL tiene 18 tablas creadas por 4 migraciones Flyway. La tabla historial_estado registra cada transición con su usuario, fecha y motivo, que es lo que da la trazabilidad. La tabla archivo guarda las evidencias, y las ubicaciones forman un árbol de sede, edificio, piso y ambiente con los ambientes reales de la Facultad de Ingeniería de Sistemas e Informática.'),
 
-    h1('9. Seguridad'),
+    h1('13. Seguridad'),
     ...tablaN('Revisión OWASP Top 10', ['Riesgo', 'Defensa en SIGSU-SM'], owasp, [28, 72]),
     ...tablaN('Medidas agregadas en la Fase III', ['Medida', 'Detalle'], [
       ['Token CSRF', 'Cookie XSRF-TOKEN y cabecera X-XSRF-TOKEN en cada petición que cambia datos'],
       ['Límite de intentos por IP', '10 por minuto en inicio de sesión, registro y recuperación'],
       ['Cabeceras de seguridad', 'Política de contenido, HSTS, protección contra marcos y aislamiento entre orígenes'],
       ['Análisis automático', 'Semgrep, npm audit y Dependabot en el pipeline'],
-      ['Contenedores sin privilegios', 'La aplicación no corre como administrador dentro del contenedor'],
+      ['Secretos', 'Solo en variables de entorno y en los paneles de los servicios; nunca en el código'],
     ], [30, 70]),
 
-    h1('10. Pruebas'),
+    h1('14. Pruebas'),
     ...tablaN('Tipos de prueba', ['Tipo', 'Herramientas', 'Cantidad', 'Qué cubre'], tiposDePrueba, [24, 30, 10, 36]),
-    ...figura(DG('gr-05-pruebas-tipo'), 480, 'Pruebas automatizadas por tipo'),
+    ...figura(DG('gr-05-pruebas-tipo'), 460, 'Pruebas automatizadas por tipo'),
     ...tablaN('Carga y estrés', ['Escenario', 'Usuarios simultáneos', 'Peticiones', 'Por segundo', 'Tiempo medio', 'Percentil 95', 'Errores'], cargaYEstres, [18, 20, 12, 11, 13, 13, 13]),
     ...figura(DG('gr-06-carga-estres'), 420, 'Tiempos de respuesta en carga y en estrés'),
-    p('El análisis dinámico con OWASP ZAP terminó sin fallas, con 64 controles aprobados. El detalle completo está en el Informe de pruebas (PRU-01).'),
+    p('El análisis estático con Semgrep no tiene hallazgos y el análisis dinámico con OWASP ZAP terminó sin fallas, con 64 controles aprobados. El detalle completo, con la trazabilidad de historia a prueba, está en el Informe de pruebas (PRU-01).'),
+    ...tablaN('Defectos encontrados y corregidos', ['Defecto', 'Cómo se detectó', 'Corrección'], defectos, [32, 32, 36]),
 
-    h1('11. Integración y despliegue continuos'),
+    h1('15. Integración y despliegue continuos'),
+    ...figura(DG('dg-11-ramas'), 460, 'Estrategia de ramas'),
     ...figura(DG('dg-13-pipeline'), 600, 'Pipeline de integración y despliegue'),
-    p('Cada Pull Request ejecuta la compilación, las pruebas del backend y del frontend, el análisis de seguridad y la construcción de las imágenes Docker. El despliegue ocurre solo cuando la integración continua de la rama main termina bien.'),
+    p('Se trabaja en ramas que salen de develop y se integran por Pull Request. Cada Pull Request ejecuta la compilación, las pruebas del backend y del frontend, el análisis de seguridad y la construcción de las imágenes Docker. El despliegue ocurre solo cuando la integración continua de la rama main termina bien.'),
     ...tablaN('Ambientes', ['Ambiente', 'Cómo se levanta', 'Base de datos', 'Correo'], [
       ['Desarrollo', 'docker compose, backend con Maven y frontend con Vite', 'MySQL en Docker', 'Mailpit'],
       ['Prueba', 'Pipeline de integración continua, perfil test', 'MySQL temporal con Testcontainers', 'Simulado'],
-      ['Producción', 'Imágenes Docker en la nube, perfiles prod y demo', 'MySQL administrado', 'SMTP real'],
+      ['Producción', 'Imágenes Docker en la nube, perfiles prod y demo', 'MySQL administrado (Aiven)', 'API de Brevo'],
     ], [16, 40, 26, 18]),
 
-    h1('12. Nube'),
+    h1('16. Nube'),
     ...figura(DG('dg-14-despliegue'), 400, 'Despliegue en la nube'),
     p(estadoDespliegue),
     ...tablaN('Plataforma elegida', ['Pieza', 'Servicio', 'Motivo'], [
       ['Frontend', 'Vercel', 'Despliegue automático desde GitHub y HTTPS incluido'],
       ['Backend', 'Render', 'Ejecuta la imagen Docker sin costo'],
-      ['Base de datos', 'Aiven for MySQL', 'MySQL administrado compatible con Flyway'],
-      ['Correo', 'Brevo', 'Correos reales a las cuentas institucionales'],
+      ['Base de datos', 'Aiven for MySQL', 'MySQL administrado, con conexión cifrada y compatible con Flyway'],
+      ['Correo', 'Brevo', 'Correos reales a las cuentas institucionales por una API HTTPS'],
     ], [18, 24, 58]),
+    p('Limitaciones del plan gratuito: el backend se suspende tras 15 minutos sin uso y tarda cerca de un minuto en volver, y su disco se borra en cada reinicio. Por eso las evidencias se guardan en la base de datos.'),
 
-    h1('13. Observabilidad'),
-    ...figura(DG('dg-15-observabilidad'), 560, 'Logs, métricas, trazas y alertas'),
+    h1('17. Observabilidad'),
+    ...figura(DG('dg-15-observabilidad'), 540, 'Logs, métricas, trazas y alertas'),
     ...tablaN('Alertas', ['Alerta', 'Condición', 'Severidad'], alertas, [28, 56, 16]),
-    ...figura(CAP('ev-10-alertas'), 480, 'Alertas en Prometheus'),
-    ...figura(CAP('ev-12-traza-detalle'), 480, 'Traza de una consulta en Jaeger'),
-    p('Un incidente se identifica con el identificador de traza que acompaña a cada error: lleva al registro en los logs y a la traza en Jaeger.'),
+    ...figura(CAP('ev-10-alertas'), 460, 'Alertas en Prometheus'),
+    ...figura(CAP('ev-12-traza-detalle'), 460, 'Traza de una consulta en Jaeger'),
+    p('Un incidente se identifica con el identificador de traza que acompaña a cada error: lleva al registro en los logs y a la traza en Jaeger, donde se ve en qué paso falló o se demoró.'),
 
-    h1('14. Resultados'),
+    h1('18. Resultados'),
     ...tablaN('Cumplimiento del enunciado', ['Requisito', 'Estado'], [
       ['Aplicación full stack: React, Spring Boot por capas y MySQL', 'Cumplido'],
       ['Cinco módulos: autenticación, registro, gestión, dashboard y administración', 'Cumplido'],
       ['Cuatro roles, once datos de la solicitud, seis estados y nueve indicadores', 'Cumplido'],
-      ['Especificación: épicas, historias, criterios, tareas y escenarios BDD', `Cumplido: ${historias.length} historias y ${escenarios} escenarios`],
+      ['Especificación: épicas, historias, división, tareas, criterios, specs y escenarios BDD', `Cumplido: ${historias.length} historias y ${escenarios} escenarios`],
+      ['Wireframes, mockups, prototipo y diseño responsive', 'Cumplido'],
+      ['Flujo de demostración: login, registrar, guardar, consultar y cambiar estado', 'Cumplido'],
       ['Git con ramas', 'Cumplido'],
       ['Docker y tres ambientes', 'Cumplido'],
-      ['CI/CD', 'Cumplido: integración continua, análisis de seguridad y despliegue'],
-      ['API documentada y probada', 'Cumplido'],
+      ['CI/CD', 'Cumplido: integración continua, análisis de seguridad y despliegue automático'],
+      ['API documentada y probada; panorama de GraphQL, gRPC, webhooks y API Gateway', 'Cumplido'],
       ['Seguridad y prácticas OWASP', 'Cumplido'],
       ['Pruebas unitarias, de integración, aceptación, seguridad, carga y estrés', `Cumplido: ${TOTAL_PRUEBAS} pruebas automatizadas, k6 y OWASP ZAP`],
-      ['Observabilidad: logs, métricas, trazas y alertas', 'Cumplido'],
-      ['Aplicación desplegada', BACKEND_EN_LINEA ? 'Cumplido' : 'Parcial: frontend publicado; backend en verificación'],
-      ['Manual de usuario y manual técnico', 'Cumplido: MAN-01 y MAN-02'],
-      ['Pruebas con usuarios reales', 'Pendiente: guion preparado'],
-    ], [60, 40]),
+      ['Observabilidad: logs, métricas, trazas, monitoreo y alertas', 'Cumplido'],
+      ['Aplicación desplegada', BACKEND_EN_LINEA ? `Cumplido: ${URL_APP}` : 'Parcial: frontend publicado; backend en verificación'],
+      ['Manual de usuario, manual técnico e informe de pruebas', 'Cumplido: MAN-01, MAN-02 y PRU-01'],
+      ['Registro de uso de IA', `Cumplido: ${usosIA.length} usos registrados`],
+      ['Pruebas con usuarios reales', 'Pendiente: guion preparado en PRU-01'],
+    ], [62, 38]),
+    ...figura(CAP('mk-ev-06-cerrada'), 460, 'Solicitud cerrada con su recorrido completo'),
 
-    h1('15. Lecciones aprendidas'),
+    h1('19. Lecciones aprendidas y trabajo futuro'),
+    h2('19.1. Lecciones aprendidas'),
     ...lista([
       'Especificar primero ahorra trabajo: los escenarios BDD se convirtieron casi de forma directa en pruebas automatizadas.',
       'Las pruebas generadas con IA hay que revisarlas contra la especificación: tres esperaban un código distinto del especificado.',
-      'Un cambio de configuración puede romper el arranque sin que las pruebas lo noten. Dos fallos de ese tipo solo aparecieron al levantar el sistema desde cero y en contenedores.',
+      'Un cambio de configuración puede romper el arranque sin que las pruebas lo noten. Varios fallos solo aparecieron al levantar el sistema desde cero, en contenedores o en la nube.',
+      'La nube gratuita tiene límites que hay que conocer antes de una demostración: suspensión por inactividad, disco temporal y puertos de correo bloqueados.',
       'Automatizar la revisión visual de todas las vistas encontró 26 problemas de diseño que la revisión a ojo había dejado pasar.',
       'Mantener las reglas de negocio solo en el backend simplificó la seguridad: el asistente y la interfaz no pueden saltarse permisos.',
-      'El plan gratuito de la nube impone límites (suspensión por inactividad, disco temporal) que hay que conocer antes de una demostración.',
+      'Los datos de ejemplo también se revisan: las ubicaciones deben corresponder a la facultad real para que la demostración sea creíble.',
+    ]),
+    h2('19.2. Trabajo futuro'),
+    ...lista([
+      'Ejecutar las pruebas con usuarios reales según el guion de PRU-01.',
+      'Autenticar un dominio propio en el servicio de correo para que los avisos no lleguen a la carpeta de spam.',
+      'Aumentar la cobertura de pruebas de la administración y de los indicadores.',
+      'Integrar el sistema académico por medio de webhooks.',
+      'Agregar el modo oscuro.',
     ]),
 
-    h1('16. Uso responsable de inteligencia artificial'),
+    h1('20. Uso responsable de inteligencia artificial'),
     ...lista(reglasIA),
     ...tablaN('Registro de uso de IA', ['ID', 'Uso', '¿Se utilizó?', 'Validación'],
       usosIA.map(([id, prompt, , usado, validacion]) => [id, prompt, usado, validacion]), [8, 47, 12, 33]),
     p(`Herramienta: ${HERRAMIENTA}. Responsable: ${RESPONSABLE}.`, { parrafo: { spacing: { before: 120 } } }),
+
+    h1('21. Anexos'),
+    ...tablaN('Documentos del proyecto', ['Código', 'Documento'], [
+      ['PRY-01 a PRY-06', 'Documento del proyecto, arquitectura, especificación de vistas, wireframes y mockups, prototipo y registro de uso de IA'],
+      ['ESP-01 a ESP-08', 'Épicas, historias, división de historias, tareas, criterios de aceptación, especificaciones, escenarios BDD y matriz de trazabilidad'],
+      ['INF-01', 'Informe parcial de la semana 10'],
+      ['PRU-01', 'Informe de pruebas'],
+      ['MAN-01', 'Manual de usuario'],
+      ['MAN-02', 'Manual técnico'],
+      ['specs/features', 'Escenarios BDD en Gherkin'],
+      ['pruebas/resultados', 'Resultados de las pruebas de carga, estrés y seguridad dinámica'],
+    ], [24, 76]),
   ]
-  await guardar('INF-02_Informe_final_fases_III_y_IV.docx', hijos)
+  await guardar('INF-02_Informe_final.docx', hijos)
 }
 
 console.log('Documentos finales')

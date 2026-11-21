@@ -46,7 +46,7 @@ export function LineaTiempo({ historial, estadoActual, cerradaSinSolucion = fals
             <div className="lt__cuerpo">
               <p className="lt__titulo">
                 <span>{sinCambio ? ACCIONES[ev.accion] : meta.nombre}</span>
-                {ev.esActual && <span className="lt__actual">Estado actual</span>}
+                {ev.esActual && <span className="solo-lector">(estado actual)</span>}
                 <time className="lt__fecha">{fechaHora(ev.fecha)}</time>
               </p>
               <p className="lt__actor">
@@ -76,7 +76,7 @@ export function LineaTiempo({ historial, estadoActual, cerradaSinSolucion = fals
             <div className="lt__cuerpo">
               <p className="lt__titulo">
                 <span>{meta.nombre}</span>
-                <span className="lt__pendiente">Pendiente</span>
+                <span className="solo-lector">(pendiente)</span>
               </p>
             </div>
           </li>

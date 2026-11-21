@@ -66,13 +66,14 @@
       "historias": [
         "HU-24",
         "HU-25",
-        "HU-26"
+        "HU-26",
+        "HU-40"
       ],
-      "puntos": 8,
+      "puntos": 13,
       "prioridades": {
         "Must": 1,
         "Should": 2,
-        "Could": 0
+        "Could": 1
       }
     },
     {

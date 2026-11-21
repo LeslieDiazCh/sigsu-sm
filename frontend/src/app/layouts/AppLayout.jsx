@@ -27,7 +27,9 @@ import { solicitudesApi } from '../../api/servicios'
 import { Marca } from '../../components/Marca'
 import { Avatar, Persona } from '../../components/ui/Avatar'
 import { Ilustracion3D } from '../../components/ui/Ilustracion3D'
+import { Asistente } from '../../features/asistente/Asistente'
 import { PanelNotificaciones } from '../../features/notificaciones/PanelNotificaciones'
+import { useTablasApilables } from '../../hooks/useTablasApilables'
 import { ROLES } from '../../utils/dominio'
 import { useSesion } from '../sesion'
 import '../../styles/app.css'
@@ -106,6 +108,7 @@ export function AppLayout() {
   const [porEvaluar, setPorEvaluar] = useState(null)
   const navegar = useNavigate()
   const ubicacion = useLocation()
+  const refContenido = useTablasApilables()
 
   useEffect(() => setMenuAbierto(false), [ubicacion.pathname])
 
@@ -197,10 +200,11 @@ export function AppLayout() {
             <Avatar avatar={usuario.avatar} nombre={usuario.nombreCompleto} tamano={42} />
           </Link>
         </header>
-        <main id="contenido" tabIndex={-1}>
+        <main id="contenido" tabIndex={-1} ref={refContenido}>
           <Outlet />
         </main>
       </div>
+      <Asistente />
     </div>
   )
 }

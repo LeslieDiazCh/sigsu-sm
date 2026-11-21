@@ -2,6 +2,10 @@
 #   Desarrollo (base de datos y correo de prueba):  docker compose up -d
 #   Sistema completo en contenedores:                docker compose --profile app up -d --build
 #                                                    → http://localhost:8081
+#   Observabilidad (métricas, alertas y trazas):     docker compose --profile observabilidad up -d
+#                                                    → Prometheus http://localhost:9090 · Jaeger http://localhost:16686
+#                                                    y arrancar el backend con la variable
+#                                                    MANAGEMENT_OPENTELEMETRY_TRACING_EXPORT_OTLP_ENDPOINT=http://localhost:4318/v1/traces
 services:
   mysql:
     image: mysql:8.4
@@ -50,6 +54,9 @@ services:
       APP_FRONTEND_URL: http://localhost:8081
       APP_DOMINIOS_PERMITIDOS: ${APP_DOMINIOS_PERMITIDOS}
       DEMO_PASSWORD: ${DEMO_PASSWORD}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      # Las trazas del contenedor van al Jaeger del perfil observabilidad (si no está arriba, solo se descartan)
+      MANAGEMENT_OPENTELEMETRY_TRACING_EXPORT_OTLP_ENDPOINT: http://jaeger:4318/v1/traces
     volumes:
       - evidencias:/app/data/evidencias
 
@@ -61,6 +68,26 @@ services:
       - backend
     ports:
       - "8081:80"
+
+  prometheus:
+    profiles: ["observabilidad"]
+    image: prom/prometheus:v3.5.0
+    container_name: sigsu-prometheus
+    volumes:
+      - ./infra/observabilidad/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./infra/observabilidad/alertas.yml:/etc/prometheus/alertas.yml:ro
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      - "9090:9090"
+
+  jaeger:
+    profiles: ["observabilidad"]
+    image: jaegertracing/jaeger:2.10.0
+    container_name: sigsu-jaeger
+    ports:
+      - "16686:16686"   # interfaz web
+      - "4318:4318"     # recepción de trazas OTLP por HTTP
 
 volumes:
   mysql-data:

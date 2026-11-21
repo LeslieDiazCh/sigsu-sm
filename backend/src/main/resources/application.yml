@@ -7,8 +7,8 @@ spring:
   profiles:
     default: dev
   datasource:
-    # DB_SSL_MODE: DISABLED en local; REQUIRED en la nube (Aiven exige conexión cifrada)
-    url: jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3307}/${DB_NAME:sigsu}?serverTimezone=America/Lima&characterEncoding=UTF-8&sslMode=${DB_SSL_MODE:DISABLED}
+    # DB_SSL_MODE: PREFERRED en local (cifra si el servidor lo ofrece); REQUIRED en la nube (Aiven lo exige)
+    url: jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3307}/${DB_NAME:sigsu}?serverTimezone=America/Lima&characterEncoding=UTF-8&sslMode=${DB_SSL_MODE:PREFERRED}
     username: ${DB_USER}
     password: ${DB_PASSWORD}
   jpa:
@@ -52,6 +52,12 @@ management:
     web:
       exposure:
         include: health,info,metrics,prometheus
+  # Trazas con OpenTelemetry. Por defecto no se exportan (el traceId igual sale en los logs). Para enviarlas a
+  # Jaeger se define la variable MANAGEMENT_OPENTELEMETRY_TRACING_EXPORT_OTLP_ENDPOINT=http://localhost:4318/v1/traces.
+  # No se declara aquí con valor vacío: un endpoint vacío impide que la aplicación arranque.
+  tracing:
+    sampling:
+      probability: ${TRACING_MUESTREO:1.0}
 
 springdoc:
   swagger-ui:
@@ -71,6 +77,11 @@ app:
   jwt:
     secret: ${JWT_SECRET}
     duracion-horas: 8
+  asistente:
+    # Clave de Google AI Studio (solo en el servidor). Vacía = el asistente responde en modo guiado.
+    gemini-api-key: ${GEMINI_API_KEY:}
+    gemini-modelo: ${GEMINI_MODEL:gemini-2.5-flash}
+    mensajes-por-minuto: 20
 
 ---
 # Producción: cookie solo por HTTPS, sin cuentas demo, detrás del proxy de la plataforma

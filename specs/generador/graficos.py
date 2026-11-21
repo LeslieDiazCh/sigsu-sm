@@ -61,19 +61,19 @@ def historias_por_prioridad():
 
 
 def endpoints_por_modulo():
-    datos = [("auditoria", 2), ("indicadores", 1), ("notificaciones", 3), ("auth", 7), ("usuarios", 11), ("solicitudes", 14), ("catalogos", 24)]
+    datos = [("auditoria", 2), ("indicadores", 1), ("asistente", 1), ("notificaciones", 3), ("auth", 7), ("usuarios", 11), ("solicitudes", 14), ("catalogos", 24)]
     datos.sort(key=lambda d: d[1])
     fig, ax = plt.subplots(figsize=(8, 3.8))
     barras = ax.barh([d[0] for d in datos], [d[1] for d in datos], color="#6D5DFC", height=0.6)
     for b, (_, v) in zip(barras, datos):
         ax.text(b.get_width() + 0.3, b.get_y() + b.get_height() / 2, str(v), va="center", color=TINTA, fontsize=10.5, fontweight="bold")
     ejes_limpios(ax)
-    ax.set_xlabel("Endpoints REST (62 en total)")
+    ax.set_xlabel("Endpoints REST (63 en total)")
     guardar(fig, "gr-02-endpoints-modulo.png")
 
 
 def endpoints_por_metodo():
-    datos = [("GET", 24), ("POST", 19), ("PUT", 9), ("PATCH", 9), ("DELETE", 1)]
+    datos = [("GET", 24), ("POST", 20), ("PUT", 9), ("PATCH", 9), ("DELETE", 1)]
     fig, ax = plt.subplots(figsize=(7, 3.6))
     barras = ax.bar([d[0] for d in datos], [d[1] for d in datos], color="#2F7BEA", width=0.58)
     for b, (_, v) in zip(barras, datos):
@@ -94,8 +94,43 @@ def hooks_react():
     guardar(fig, "gr-04-hooks-react.png")
 
 
+def pruebas_por_tipo():
+    datos = [("Componentes (frontend)", 11), ("Unitarias (frontend)", 21), ("Seguridad (API)", 3),
+             ("Integración y API", 24), ("Unitarias (backend)", 27)]
+    fig, ax = plt.subplots(figsize=(8, 3.4))
+    barras = ax.barh([d[0] for d in datos], [d[1] for d in datos], color="#6D5DFC", height=0.6)
+    for b, (_, v) in zip(barras, datos):
+        ax.text(b.get_width() + 0.3, b.get_y() + b.get_height() / 2, str(v), va="center", color=TINTA, fontsize=10.5, fontweight="bold")
+    ejes_limpios(ax)
+    ax.set_xlabel("Pruebas automatizadas (86 en total)")
+    guardar(fig, "gr-05-pruebas-tipo.png")
+
+
+def carga_y_estres():
+    etiquetas = ["Carga\n30 usuarios", "Estrés\n200 usuarios"]
+    media, p95 = [140, 387], [284, 924]
+    fig, ax = plt.subplots(figsize=(7, 3.8))
+    x = range(len(etiquetas))
+    ancho = 0.34
+    b1 = ax.bar([i - ancho / 2 - 0.02 for i in x], media, ancho, color="#C9C2FD", label="Tiempo medio")
+    b2 = ax.bar([i + ancho / 2 + 0.02 for i in x], p95, ancho, color="#4B3BD6", label="Percentil 95")
+    for barras in (b1, b2):
+        for b in barras:
+            ax.text(b.get_x() + b.get_width() / 2, b.get_height() + 14, f"{int(b.get_height())} ms", ha="center", color=TINTA, fontsize=10.5, fontweight="bold")
+    ax.axhline(500, color="#DB3F86", linewidth=1.4, linestyle="--")
+    ax.text(0.5, 515, "Requisito: 500 ms", color="#DB3F86", fontsize=9.5, ha="center")
+    ax.set_xticks(list(x), etiquetas)
+    ax.set_ylim(0, 1050)
+    ejes_limpios(ax, "y")
+    ax.set_ylabel("Tiempo de respuesta")
+    ax.legend(loc="upper left", frameon=False, fontsize=9.5)
+    guardar(fig, "gr-06-carga-estres.png")
+
+
 print("Gráficos")
 historias_por_prioridad()
 endpoints_por_modulo()
 endpoints_por_metodo()
 hooks_react()
+pruebas_por_tipo()
+carga_y_estres()

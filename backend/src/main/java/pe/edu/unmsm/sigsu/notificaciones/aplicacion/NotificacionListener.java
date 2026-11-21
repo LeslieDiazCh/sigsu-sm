@@ -98,7 +98,7 @@ public class NotificacionListener {
                     Mensaje m = new Mensaje("Reabrieron " + cod, "El solicitante indica: "
                             + Objects.requireNonNullElse(e.detalle(), ""), enlace, false);
                     if (tecnico != null) {
-                        envios.put(tecnico.getId(), m);
+                        envios.put(tecnico.getId(), new Mensaje(m.titulo(), m.cuerpo(), enlace, true));
                     }
                     for (Usuario sup : supervisores(s)) {
                         envios.put(sup.getId(), m);
@@ -152,7 +152,7 @@ public class NotificacionListener {
                     }
                 }
                 case POR_VENCER -> {
-                    Mensaje m = new Mensaje(cod + " está por vencer", "Vence el " + s.getFechaLimite().format(FECHA) + ".", enlace, false);
+                    Mensaje m = new Mensaje(cod + " está por vencer", "Vence el " + s.getFechaLimite().format(FECHA) + ". Atiéndela antes de esa fecha.", enlace, true);
                     if (tecnico != null) {
                         envios.put(tecnico.getId(), m);
                     } else {
@@ -160,7 +160,7 @@ public class NotificacionListener {
                     }
                 }
                 case VENCIDA -> {
-                    Mensaje m = new Mensaje(cod + " está vencida", "Su fecha límite era el " + s.getFechaLimite().format(FECHA) + ".", enlace, false);
+                    Mensaje m = new Mensaje(cod + " está vencida", "Su fecha límite era el " + s.getFechaLimite().format(FECHA) + ".", enlace, true);
                     if (tecnico != null) {
                         envios.put(tecnico.getId(), m);
                     }

@@ -77,9 +77,9 @@ export function TablaSolicitudes({ solicitudes, columnas = ['responsable', 'regi
               {tiene('solicitante') && <th scope="col">Solicitante</th>}
               {tiene('responsable') && <th scope="col">Responsable</th>}
               {tiene('limite') && <th scope="col">Fecha límite</th>}
-              {tiene('registro') && <th scope="col">Registro</th>}
-              {tiene('actualizada') && <th scope="col">Actualizada</th>}
-              {accion && <th scope="col"><span className="solo-lector">Acciones</span></th>}
+              {tiene('registro') && <th scope="col" className="col-secundaria">Registro</th>}
+              {tiene('actualizada') && <th scope="col" className="col-secundaria">Actualizada</th>}
+              {accion && <th scope="col" className="col-accion"><span className="solo-lector">Acciones</span></th>}
             </tr>
           </thead>
           <tbody>
@@ -96,7 +96,7 @@ export function TablaSolicitudes({ solicitudes, columnas = ['responsable', 'regi
                     <strong>{s.categoria.nombre}</strong>
                   </span>
                 </td>
-                <td style={{ minWidth: 180, maxWidth: 260 }}>
+                <td style={{ minWidth: 150, maxWidth: 240 }}>
                   <span style={{ display: 'block', fontWeight: 600 }}>{s.ubicacion.split(' · ')[0]}</span>
                   <span className="texto-suave" style={{ fontSize: 'var(--texto-xs)' }}>
                     {s.ubicacion.split(' · ')[1]}
@@ -110,7 +110,7 @@ export function TablaSolicitudes({ solicitudes, columnas = ['responsable', 'regi
                 </td>
                 {tiene('prioridad') && (
                   <td>
-                    <InsigniaPrioridad prioridad={s.prioridad} />
+                    <InsigniaPrioridad prioridad={s.prioridad} corta />
                   </td>
                 )}
                 {tiene('solicitante') && (
@@ -124,9 +124,9 @@ export function TablaSolicitudes({ solicitudes, columnas = ['responsable', 'regi
                   </td>
                 )}
                 {tiene('limite') && <td className="mono">{fecha(s.fechaLimite)}</td>}
-                {tiene('registro') && <td className="mono">{fecha(s.fechaRegistro)}</td>}
-                {tiene('actualizada') && <td className="texto-suave">{hace(s.actualizadoEn)}</td>}
-                {accion && <td onClick={(e) => e.stopPropagation()}>{accion(s)}</td>}
+                {tiene('registro') && <td className="mono col-secundaria">{fecha(s.fechaRegistro)}</td>}
+                {tiene('actualizada') && <td className="texto-suave col-secundaria">{hace(s.actualizadoEn)}</td>}
+                {accion && <td className="col-accion" onClick={(e) => e.stopPropagation()}>{accion(s)}</td>}
               </tr>
             ))}
           </tbody>

@@ -44,6 +44,10 @@ public interface SolicitudRepository extends JpaRepository<Solicitud, Long>, Jpa
 
     long countByTecnicoIdAndEstadoIn(Long tecnicoId, Collection<EstadoSolicitud> estados);
 
+    long countByEstadoIn(Collection<EstadoSolicitud> estados);
+
+    long countByEstadoInAndFechaLimiteBefore(Collection<EstadoSolicitud> estados, LocalDateTime ahora);
+
     long countBySolicitanteIdAndEstadoIn(Long solicitanteId, Collection<EstadoSolicitud> estados);
 
     long countBySolicitanteIdAndEstadoAndFechaCierreAfter(Long solicitanteId, EstadoSolicitud estado, LocalDateTime desde);

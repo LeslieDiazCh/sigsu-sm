@@ -14,8 +14,13 @@ public record AppProperties(
         boolean cookieSegura,
         String demoPassword,
         int limiteIntentosPorMinuto,
-        Jwt jwt) {
+        Jwt jwt,
+        Asistente asistente) {
 
     public record Jwt(String secret, int duracionHoras) {
+    }
+
+    /** Asistente: sin clave de Gemini responde solo el modo guiado. */
+    public record Asistente(String geminiApiKey, String geminiModelo, int mensajesPorMinuto) {
     }
 }

@@ -168,7 +168,7 @@ public class AuthService {
                     String token = emitirToken(u, TokenUsuario.Tipo.RECUPERACION, VIGENCIA_RECUPERACION);
                     String enlace = props.frontendUrl() + "/restablecer?token=" + token;
                     this.correo.enviar(u.getCorreo(), "Restablece tu contraseña · SIGSU-SM",
-                            PlantillaCorreo.construir("Restablece tu contraseña",
+                            PlantillaCorreo.construir(props.frontendUrl(), "Restablece tu contraseña",
                                     "Hola " + u.getNombres() + ", recibimos un pedido para cambiar tu contraseña. "
                                             + "El enlace es válido por 30 minutos y solo se puede usar una vez. "
                                             + "Si no fuiste tú, ignora este correo.",
@@ -194,7 +194,7 @@ public class AuthService {
         String token = emitirToken(u, TokenUsuario.Tipo.VERIFICACION, VIGENCIA_VERIFICACION);
         String enlace = props.frontendUrl() + "/verificar-correo?token=" + token;
         correo.enviar(u.getCorreo(), "Confirma tu correo · SIGSU-SM",
-                PlantillaCorreo.construir("¡Bienvenido(a) a SIGSU-SM!",
+                PlantillaCorreo.construir(props.frontendUrl(), "¡Bienvenido(a) a SIGSU-SM!",
                         "Hola " + u.getNombres() + ", confirma tu correo institucional para activar tu cuenta. "
                                 + "El enlace es válido por 24 horas.",
                         "Confirmar mi correo", enlace));

@@ -581,6 +581,7 @@ a.tarjeta-sol:hover {
 
 .tecnico-opcion {
   display: flex;
+  min-width: 0;
   align-items: center;
   gap: 12px;
   padding: 12px 14px;
@@ -785,4 +786,25 @@ a.tarjeta-sol:hover {
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
+}
+
+/* Árbol de ubicaciones: en escritorio todo va en una línea; en celular las acciones bajan a la siguiente */
+.nodo-ubicacion {
+  flex-wrap: nowrap;
+}
+
+.nodo-ubicacion__acciones {
+  flex-wrap: nowrap;
+}
+
+@media (max-width: 860px) {
+  .nodo-ubicacion {
+    flex-wrap: wrap;
+  }
+
+  .nodo-ubicacion__acciones {
+    flex-wrap: wrap;
+    width: 100%;
+    padding-left: 36px;
+  }
 }

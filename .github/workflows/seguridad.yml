@@ -24,7 +24,7 @@ jobs:
         run: >
           semgrep scan --metrics off --error
           --config p/owasp-top-ten --config p/java --config p/react
-          --exclude specs --exclude documentacion
+          --exclude specs --exclude documentacion --exclude pruebas/resultados
           --json --output semgrep.json
       - name: Guardar el informe
         if: always()

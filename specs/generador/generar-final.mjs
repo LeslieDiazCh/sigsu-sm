@@ -21,7 +21,7 @@ const URL_APP = 'https://sigsu-sm.vercel.app'
 const URL_API = 'https://sigsu-sm-api.onrender.com'
 const REPOSITORIO = 'https://github.com/LeslieDiazCh/sigsu-sm'
 
-const PRUEBAS_BACKEND = 57
+const PRUEBAS_BACKEND = 58
 const PRUEBAS_FRONTEND = 34
 const TOTAL_PRUEBAS = PRUEBAS_BACKEND + PRUEBAS_FRONTEND
 const escenarios = historias.reduce((a, h) => a + h.escenarios.length, 0)
@@ -48,7 +48,7 @@ const guardar = (nombre, hijos) => guardarDocx(join(DOCS, nombre), hijos)
 // Datos compartidos por varios documentos
 const tiposDePrueba = [
   ['Unitarias (backend)', 'JUnit 5 y AssertJ', '27', 'Máquina de estados, plazos, días hábiles y límite de intentos'],
-  ['Integración y API (backend)', 'Spring Boot Test, MockMvc y Testcontainers (MySQL 8.4)', '27', 'Inicio de sesión, correos de seguridad, flujo de 6 estados, permisos, evidencias, ubicaciones y asistente'],
+  ['Integración y API (backend)', 'Spring Boot Test, MockMvc y Testcontainers (MySQL 8.4)', '28', 'Inicio de sesión, correos de seguridad, flujo de 6 estados, permisos, evidencias, ubicaciones y asistente'],
   ['Seguridad de la API', 'MockMvc con Spring Security', '3', 'Token CSRF y cabeceras de seguridad'],
   ['Unitarias (frontend)', 'Vitest', '21', 'Validaciones del cliente y cliente HTTP'],
   ['Componentes (frontend)', 'Vitest y Testing Library', '13', 'Campo de formulario, inicio de sesión, registro en dos pasos y asistente'],
@@ -163,7 +163,7 @@ async function pru01() {
       ['DiasHabilesTest', 'Unitaria', 'Días hábiles del cierre automático, sin sábados ni domingos', '5'],
       ['LimiteIntentosFilterTest', 'Unitaria', 'Límite de intentos por IP en las rutas de acceso (429)', '3'],
       ['AutenticacionApiTest', 'Integración y API', 'Inicio de sesión, cookie HttpOnly, 401, 400 con error por campo, bloqueo (423) con correo de advertencia, aviso de cambio de contraseña y 403 por rol', '8'],
-      ['FlujoSolicitudApiTest', 'Integración y API', 'Recorrido completo de los 6 estados guardado en MySQL; códigos 400, 403, 404 y 409; evidencia guardada en la base de datos; ubicaciones de la FISI en orden', '11'],
+      ['FlujoSolicitudApiTest', 'Integración y API', 'Recorrido completo de los 6 estados guardado en MySQL; códigos 400, 403, 404 y 409; evidencia guardada en la base de datos; ubicaciones de la FISI en orden; prioridad Urgente cuando el problema impide usar el ambiente', '12'],
       ['AsistenteApiTest', 'Integración y API', 'Respuestas del asistente con enlaces, solicitudes ajenas no reveladas, límite de mensajes (429)', '7'],
       ['SeguridadApiTest', 'Seguridad', 'Petición sin token CSRF rechazada, flujo del navegador con el token, cabeceras de seguridad', '3'],
       ['SigsuApplicationTests', 'Arranque', 'La aplicación arranca con todas las migraciones aplicadas', '1'],
@@ -290,7 +290,7 @@ async function man01() {
     ...paso([
       'En el menú, presiona "Registrar solicitud".',
       'Paso 1: elige qué necesitas. Las opciones están agrupadas por el área que las atiende.',
-      'Paso 2: indica la sede, el edificio, el piso y el ambiente (por ejemplo, Ciudad Universitaria › FISI – Pabellón antiguo › Piso 2 › Aula 204 AP; las aulas del pabellón nuevo terminan en NP). Describe el problema con al menos 20 caracteres. Si el problema impide usar el ambiente, márcalo: la prioridad sube a Alta. Puedes adjuntar hasta 3 fotos o PDF de 5 MB.',
+      'Paso 2: indica la sede, el edificio, el piso y el ambiente (por ejemplo, Ciudad Universitaria › FISI – Pabellón antiguo › Piso 2 › Aula 204 AP; las aulas del pabellón nuevo terminan en NP). Describe el problema con al menos 20 caracteres. Si el problema impide usar el ambiente, márcalo: la prioridad sube un nivel, y si ya era Alta pasa a Urgente, que se atiende el mismo día. Puedes adjuntar hasta 3 fotos o PDF de 5 MB.',
       'Paso 3: revisa el resumen y presiona "Registrar solicitud".',
       'Anota el código que aparece (por ejemplo, SOL-2026-000041). También te llega por correo.',
     ]),
@@ -346,7 +346,7 @@ async function man01() {
       ['Usuarios', 'Crear cuentas del personal, editar, desactivar y restablecer contraseñas. Una cuenta nueva recibe una contraseña temporal que debe cambiar al ingresar'],
       ['Roles y permisos', 'Consultar qué puede hacer cada rol'],
       ['Categorías', 'Tipos de servicio, con su área responsable y su prioridad por defecto'],
-      ['Prioridades', 'Nombre, color y plazo de atención en horas'],
+      ['Prioridades', 'Nombre, color y plazo de atención en horas: Urgente 4, Alta 24, Media 72 y Baja 120'],
       ['Estados', 'Nombre y descripción que ven los usuarios'],
       ['Áreas', 'Áreas responsables y su personal'],
       ['Ubicaciones', 'Sedes, edificios, pisos y ambientes'],
@@ -905,7 +905,7 @@ async function res01() {
 
     h1('3. Funciones que automatizan la atención'),
     ...tablaN('Qué hace el sistema solo y qué decide una persona', ['Función', 'Qué hace', 'Quién decide'], [
-      ['Prioridad sugerida', 'Propone la prioridad según la categoría; si el problema impide usar el ambiente, la sube a Alta', 'El supervisor la confirma o la cambia'],
+      ['Prioridad sugerida', 'Propone la prioridad según la categoría; si el problema impide usar el ambiente, la sube un nivel (una categoría Alta pasa a Urgente, 4 horas)', 'El supervisor la confirma o la cambia'],
       ['Fecha límite', 'Se calcula sola según la prioridad', 'Automático'],
       ['Detección de duplicados', 'Avisa si ya hay una solicitud abierta parecida en el mismo ambiente', 'El solicitante decide seguir la existente o registrar otra'],
       ['Técnico sugerido', 'Propone al técnico del área con menos solicitudes pendientes', 'El supervisor asigna'],

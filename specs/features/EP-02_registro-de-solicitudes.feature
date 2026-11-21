@@ -24,6 +24,13 @@ Característica: EP-02 Registro de solicitudes
     Entonces la solicitud se registra con prioridad Alta
     Y su fecha límite es de 24 horas desde el registro
 
+  @HU-07
+  Escenario: Problema urgente
+    Dado que la docente registra una fuga de agua, categoría con prioridad Alta
+    Cuando marca "Impide usar el ambiente o trabajar"
+    Entonces la solicitud se registra con prioridad Urgente
+    Y su fecha límite es de 4 horas desde el registro
+
   @HU-08
   Escenario: Registrar una consulta
     Dado que el estudiante está autenticado

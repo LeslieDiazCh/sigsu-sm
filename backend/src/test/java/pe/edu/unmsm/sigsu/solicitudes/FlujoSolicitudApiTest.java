@@ -144,6 +144,37 @@ class FlujoSolicitudApiTest extends PruebaIntegracion {
     }
 
     @Test
+    @DisplayName("Si impide usar el ambiente, la prioridad sube un nivel: Alta pasa a Urgente (4 h) y Media a Alta (24 h)")
+    void prioridadUrgente() throws Exception {
+        String categorias = mvc.perform(get("/api/v1/categorias").cookie(valeria)).andReturn().getResponse().getContentAsString();
+        long equipos = ((List<Number>) JsonPath.read(categorias, "$[?(@.nombre == 'Equipos de cómputo')].id")).get(0).longValue();
+
+        // Red e Internet es Alta por defecto → Urgente
+        String urgente = mvc.perform(conJson(post("/api/v1/solicitudes"), valeria,
+                json("categoriaId", redInternet, "ubicacionId", LABORATORIO_3,
+                        "descripcion", "No hay Internet en el laboratorio y la clase empieza ahora.", "impideUso", true)))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.prioridad.codigo").value("URGENTE"))
+                .andReturn().getResponse().getContentAsString();
+        assertThat(horasDePlazo(urgente)).isEqualTo(4);
+
+        // Equipos de cómputo es Media por defecto → Alta
+        String alta = mvc.perform(conJson(post("/api/v1/solicitudes"), valeria,
+                json("categoriaId", equipos, "ubicacionId", LABORATORIO_3,
+                        "descripcion", "Ninguna computadora del laboratorio enciende desde la mañana.", "impideUso", true)))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.prioridad.codigo").value("ALTA"))
+                .andReturn().getResponse().getContentAsString();
+        assertThat(horasDePlazo(alta)).isEqualTo(24);
+    }
+
+    private static long horasDePlazo(String solicitud) {
+        java.time.LocalDateTime registro = java.time.LocalDateTime.parse(JsonPath.read(solicitud, "$.fechaRegistro"));
+        java.time.LocalDateTime limite = java.time.LocalDateTime.parse(JsonPath.read(solicitud, "$.fechaLimite"));
+        return java.time.Duration.between(registro, limite).toHours();
+    }
+
+    @Test
     @DisplayName("La evidencia se guarda en la base de datos y se descarga igual que se subió")
     void evidenciaEnBaseDeDatos() throws Exception {
         String codigo = registrar("El monitor del laboratorio muestra rayas de colores.");

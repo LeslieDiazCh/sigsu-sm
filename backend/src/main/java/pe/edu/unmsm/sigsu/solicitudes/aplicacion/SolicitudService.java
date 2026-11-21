@@ -96,10 +96,7 @@ public class SolicitudService {
                 .orElseThrow(() -> ApiException.validacion("ubicacionId",
                         "Selecciona el ambiente (sede, edificio, piso y ambiente)."));
 
-        // D6: la prioridad la sugiere el sistema; "impide usar el ambiente" la sube a Alta.
-        Prioridad prioridad = req.impideUso()
-                ? prioridades.findByCodigo("ALTA").orElse(categoria.getPrioridad())
-                : categoria.getPrioridad();
+        Prioridad prioridad = prioridadSugerida(categoria.getPrioridad(), req.impideUso());
 
         LocalDateTime ahora = LocalDateTime.now(reloj);
         Solicitud s = new Solicitud();
@@ -202,5 +199,17 @@ public class SolicitudService {
 
     static String vacioANulo(String v) {
         return v == null || v.isBlank() ? null : v.trim();
+    }
+
+    /**
+     * D6: la prioridad la sugiere el sistema según la categoría. Si el problema impide usar el ambiente, sube un
+     * nivel, como mínimo a Alta: una categoría Alta pasa a Urgente (se atiende el mismo día).
+     */
+    Prioridad prioridadSugerida(Prioridad deCategoria, boolean impideUso) {
+        if (!impideUso) {
+            return deCategoria;
+        }
+        String destino = "ALTA".equals(deCategoria.getCodigo()) || "URGENTE".equals(deCategoria.getCodigo()) ? "URGENTE" : "ALTA";
+        return prioridades.findByCodigo(destino).filter(Prioridad::isActivo).orElse(deCategoria);
     }
 }

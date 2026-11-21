@@ -81,7 +81,7 @@ Vitest falla desde Git Bash por la letra de unidad en minúscula; córrelo desde
 - [x] Pulido final: tablas como fichas en celular (`useTablasApilables`), columna de acción fija, auditoría visual con
       `node specs/generador/auditoria-vistas.mjs <carpeta> <clave>`. Alertas de vencimiento y reapertura por correo (HU-25, HU-26)
 - [x] Asistente (HU-40): módulo `asistente` (motor Gemini con `GEMINI_API_KEY` + modo guiado de respaldo), panel flotante en
-      `frontend/src/features/asistente`. Pruebas: 57 backend + 34 frontend
+      `frontend/src/features/asistente`. Pruebas: 58 backend + 34 frontend
 - [x] Producción en línea: https://sigsu-sm.vercel.app (Render + Aiven + Brevo por API HTTPS). Evidencias en MySQL
       (tabla `archivo`, V3). Ubicaciones reales de la FISI: pabellón antiguo (AP), nuevo (NP) y áreas comunes (V4)
 - [x] Fase IV (parte técnica): trazas OpenTelemetry → Jaeger, métricas de negocio y 5 alertas en Prometheus

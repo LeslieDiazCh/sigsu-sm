@@ -200,7 +200,7 @@ export const historias = [
       'Las categorías se muestran en tarjetas con icono y ejemplos, agrupadas por área responsable.',
       'La ubicación se elige en cascada: sede, edificio o pabellón, piso y ambiente; el ambiente es obligatorio.',
       'La descripción es obligatoria, tiene entre 20 y 1000 caracteres y muestra un contador.',
-      'Si se marca "Impide usar el ambiente o trabajar", la prioridad sugerida sube a Alta.',
+      'Si se marca "Impide usar el ambiente o trabajar", la prioridad sugerida sube un nivel, como mínimo a Alta: una categoría de prioridad Alta pasa a Urgente (4 horas, se atiende el mismo día).',
       'Al registrar, el sistema genera un código único con formato SOL-AAAA-NNNNNN, deja el estado "Registrada" y calcula la fecha límite.',
       'La confirmación muestra el código, el estado y qué sigue.',
       'El botón se deshabilita mientras se envía y, si el envío falla, los datos ingresados se conservan.',
@@ -217,6 +217,7 @@ export const historias = [
       { t: 'Registro correcto', p: [['Dado', 'que el estudiante está autenticado'], ['Cuando', 'registra una solicitud con todos los datos obligatorios'], ['Entonces', 'el sistema debe registrar la solicitud'], ['Y', 'generar un código único'], ['Y', 'mostrar el estado "Registrada"']] },
       { t: 'Datos incompletos', p: [['Dado', 'que el estudiante está registrando una solicitud'], ['Cuando', 'omite un campo obligatorio'], ['Entonces', 'el sistema debe mostrar un mensaje de validación'], ['Y', 'no debe registrar la solicitud']] },
       { t: 'Problema que impide usar el ambiente', p: [['Dado', 'que el estudiante registra una solicitud de una categoría con prioridad Media'], ['Cuando', 'marca "Impide usar el ambiente o trabajar"'], ['Entonces', 'la solicitud se registra con prioridad Alta'], ['Y', 'su fecha límite es de 24 horas desde el registro']] },
+      { t: 'Problema urgente', p: [['Dado', 'que la docente registra una fuga de agua, categoría con prioridad Alta'], ['Cuando', 'marca "Impide usar el ambiente o trabajar"'], ['Entonces', 'la solicitud se registra con prioridad Urgente'], ['Y', 'su fecha límite es de 4 horas desde el registro']] },
     ]),
 
   H('HU-08', 'EP-02', 'estudiante', 'registrar una consulta administrativa', 'obtener una respuesta formal y con seguimiento', 'Should', 2, 'MVP',

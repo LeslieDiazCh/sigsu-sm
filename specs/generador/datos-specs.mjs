@@ -133,7 +133,8 @@ export const reglasEstados = [
 ]
 
 export const prioridades = [
-  ['Alta', '24 horas', 'Por defecto en agua y gasfitería, proyector y multimedia, red e Internet y seguridad'],
+  ['Urgente', '4 horas', 'Se atiende el mismo día. La toma una categoría Alta cuando el problema impide usar el ambiente (fuga de agua, corte de luz, proyector en plena clase); el supervisor también puede elegirla'],
+  ['Alta', '24 horas', 'Por defecto en agua y gasfitería, electricidad e iluminación, proyector y multimedia, red e Internet y seguridad'],
   ['Media', '72 horas', 'Por defecto en la mayoría de categorías'],
   ['Baja', '120 horas', 'Por defecto en mobiliario, trámites y consultas'],
 ]
@@ -145,7 +146,7 @@ export const reglasPlazos = [
   ['Pendiente', 'Estado Registrada, En evaluación, Asignada o En atención'],
   ['Vencida', 'Pendiente cuya fecha límite ya pasó'],
   ['Por vencer', 'Pendiente a la que le queda menos del 20 % del plazo (configurable)'],
-  ['Prioridad sugerida', 'La de la categoría; Alta si el solicitante marca que impide usar el ambiente'],
+  ['Prioridad sugerida', 'La de la categoría. Si el solicitante marca que impide usar el ambiente, sube un nivel, como mínimo a Alta (una categoría Alta pasa a Urgente)'],
   ['Tiempo de atención', 'Desde el registro hasta la última solución; las reaperturas se cuentan aparte'],
   ['Cierre automático', 'Resuelta durante 3 días hábiles (lunes a viernes) sin respuesta del solicitante'],
 ]

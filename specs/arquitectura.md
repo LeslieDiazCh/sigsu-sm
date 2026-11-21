@@ -204,7 +204,7 @@ Códigos HTTP: 200, 201 (con `Location`), 204, 400 (validación), 401, 403, 404 
 | --- | --- |
 | **Asistente con más alcance** (crear una solicitud conversando) | Ya existe el módulo `asistente` (HU-40): arma el contexto con los **mismos servicios** de solicitudes y el rol del usuario, así que no salta permisos; la interfaz `MotorAsistente` permite cambiar de proveedor de IA (hoy Gemini, con un modo guiado de respaldo). La clave va en `GEMINI_API_KEY`, solo en el servidor. El siguiente paso sería prellenar el formulario de registro desde la conversación. |
 | **Más canales** (WhatsApp, push) | `CanalNotificacion` es una interfaz; hoy existen `CanalEnApp` y `CanalCorreo` |
-| **Correo real** | `EmailSender`: Mailpit en desarrollo, SMTP del proveedor en producción |
+| **Correo real** | `EmailSender`: Mailpit (SMTP) en desarrollo; API HTTPS de Brevo en producción (`BrevoApiEmailSender`, porque el plan gratuito de Render bloquea los puertos SMTP) |
 | **Archivos en la nube** | `AlmacenamientoArchivos`: hoy disco local, mañana S3 o equivalente |
 | **Modo oscuro** | Todos los colores son variables en `tokens.css`; basta con un segundo juego |
 | **Despliegue en la nube** | Imágenes Docker y configuración por variables; perfiles `dev`, `test` y `prod` |
@@ -216,7 +216,7 @@ Códigos HTTP: 200, 201 (con `Location`), 204, 400 (validación), 401, 403, 404 
 | --- | --- | --- | --- |
 | Desarrollo | `docker compose up` (MySQL + Mailpit) + `./mvnw spring-boot:run` + `npm run dev` | MySQL en Docker (o el MySQL local) | Mailpit (http://localhost:8025) |
 | Prueba | Pipeline de CI (perfil `test`) | MySQL 8.4 temporal con Testcontainers | Simulado |
-| Producción | Imágenes Docker en la nube (perfiles `prod` y `demo`) | MySQL administrado (Aiven) | SMTP real (Brevo) |
+| Producción | Imágenes Docker en la nube (perfiles `prod` y `demo`) | MySQL administrado (Aiven) | API de Brevo (HTTPS) |
 | Sistema completo en local | `docker compose --profile app up -d --build` → http://localhost:8081 | MySQL del compose | Mailpit |
 
 ### 10.1 Plataforma de despliegue (decisión aprobada)
@@ -226,7 +226,7 @@ Códigos HTTP: 200, 201 (con `Location`), 204, 400 (validación), 401, 403, 404 
 | Frontend | Vercel (`*.vercel.app`, link oficial) | Gratis, despliegue automático desde GitHub, HTTPS incluido |
 | Backend | Render, servicio web con la imagen Docker | Gratis y sin tarjeta; se suspende tras 15 min sin uso (la primera carga tarda unos 50 s) |
 | Base de datos | Aiven for MySQL (plan gratuito) | MySQL administrado compatible con Flyway |
-| Correo | Brevo SMTP (300 correos al día) | Correos reales a las cuentas @unmsm.edu.pe |
+| Correo | Brevo, API transaccional por HTTPS (300 correos al día) | Correos reales a las cuentas @unmsm.edu.pe |
 
 Vercel reenvía `/api/*` al backend (rewrite). Así navegador, frontend y API comparten el mismo origen y la cookie de sesión
 mantiene `SameSite=Strict` sin abrir CORS. Los secretos (JWT, base de datos, SMTP) se configuran en los paneles de Render

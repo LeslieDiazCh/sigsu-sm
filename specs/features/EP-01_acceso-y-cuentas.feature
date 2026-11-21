@@ -24,6 +24,20 @@ Característica: EP-01 Acceso y cuentas
     Y muestra cuánto tiempo debe esperar o que puede recuperar su contraseña
 
   @HU-01
+  Escenario: Correo de advertencia por bloqueo
+    Dado que alguien falló tres veces la contraseña de la cuenta de un docente
+    Cuando el sistema bloquea la cuenta
+    Entonces el docente recibe un correo que avisa del bloqueo con la fecha y hora
+    Y el correo incluye un enlace para cambiar su contraseña si no fue él
+
+  @HU-01
+  Escenario: Aviso de la regla de bloqueo
+    Dado que el usuario ingresó una contraseña incorrecta
+    Cuando el sistema muestra el error
+    Entonces también indica que tras 3 intentos fallidos la cuenta se bloquea 15 minutos
+    Y no indica cuántos intentos le quedan
+
+  @HU-01
   Escenario: Cuenta sin verificar
     Dado que el estudiante creó su cuenta y no confirmó su correo
     Cuando intenta iniciar sesión con datos correctos
@@ -105,3 +119,10 @@ Característica: EP-01 Acceso y cuentas
     Cuando ingresa mal su contraseña actual
     Entonces el sistema muestra "La contraseña actual no es correcta."
     Y no cambia la contraseña
+
+  @HU-06
+  Escenario: Aviso de cambio de contraseña
+    Dado que la estudiante cambió su contraseña desde Mi perfil
+    Cuando el sistema guarda la nueva contraseña
+    Entonces le envía un correo que confirma el cambio con la fecha y hora
+    Y el correo indica cómo recuperar la cuenta si no fue ella

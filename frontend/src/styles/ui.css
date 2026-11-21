@@ -319,6 +319,14 @@ select.entrada {
   margin-bottom: 2px;
 }
 
+/* Nota secundaria dentro de una alerta (por ejemplo, la regla de bloqueo en el inicio de sesión) */
+.alerta__nota {
+  display: block;
+  margin-top: 4px;
+  font-size: var(--texto-xs);
+  opacity: 0.85;
+}
+
 .alerta--error {
   background: var(--error-suave);
   border-color: #F8CACA;

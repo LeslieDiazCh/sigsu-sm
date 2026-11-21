@@ -561,6 +561,7 @@ export const usosIA = [
   ['IA-15', 'Guardar las evidencias en la base de datos y cargar las ubicaciones reales de la FISI', 'Migraciones V3 y V4, almacenamiento en MySQL y orden natural de las ubicaciones', 'Sí', 'Dos pruebas nuevas de API (subir y descargar evidencia; ubicaciones) y revisión en el navegador', '3: números de aulas, reparto de laboratorios y pisos de las oficinas indicados por la responsable'],
   ['IA-16', 'Reorganizar la vista de detalle de la solicitud para que sea más limpia', 'Seguimiento arriba a la derecha, datos en una cuadrícula y descripción sin datos repetidos', 'Sí', 'Capturas en escritorio y celular de los cuatro roles', '1: el seguimiento se subió porque es lo más consultado'],
   ['IA-17', 'Redactar el informe final, el informe de pruebas y los manuales', 'Documentos INF-02, PRU-01, MAN-01 y MAN-02', 'Sí', 'Revisión de contenido contra el sistema en producción y contra el enunciado', 'Formato limpio, sin colores en el texto'],
+  ['IA-18', 'Agregar correos de seguridad y el aviso de la regla de bloqueo en el inicio de sesión', 'Escenarios BDD nuevos en HU-01 y HU-06, servicio AvisosSeguridad y aviso en el formulario de acceso', 'Sí', 'Pruebas de API y de componente, y correo de bloqueo recibido en Mailpit', '1: el aviso no indica cuántos intentos quedan, para no revelar si el correo existe'],
 ]
 
 async function pry06() {

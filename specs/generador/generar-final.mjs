@@ -21,8 +21,8 @@ const URL_APP = 'https://sigsu-sm.vercel.app'
 const URL_API = 'https://sigsu-sm-api.onrender.com'
 const REPOSITORIO = 'https://github.com/LeslieDiazCh/sigsu-sm'
 
-const PRUEBAS_BACKEND = 56
-const PRUEBAS_FRONTEND = 32
+const PRUEBAS_BACKEND = 57
+const PRUEBAS_FRONTEND = 34
 const TOTAL_PRUEBAS = PRUEBAS_BACKEND + PRUEBAS_FRONTEND
 const escenarios = historias.reduce((a, h) => a + h.escenarios.length, 0)
 
@@ -48,10 +48,10 @@ const guardar = (nombre, hijos) => guardarDocx(join(DOCS, nombre), hijos)
 // Datos compartidos por varios documentos
 const tiposDePrueba = [
   ['Unitarias (backend)', 'JUnit 5 y AssertJ', '27', 'Máquina de estados, plazos, días hábiles y límite de intentos'],
-  ['Integración y API (backend)', 'Spring Boot Test, MockMvc y Testcontainers (MySQL 8.4)', '26', 'Inicio de sesión, flujo de 6 estados, permisos, evidencias, ubicaciones y asistente'],
+  ['Integración y API (backend)', 'Spring Boot Test, MockMvc y Testcontainers (MySQL 8.4)', '27', 'Inicio de sesión, correos de seguridad, flujo de 6 estados, permisos, evidencias, ubicaciones y asistente'],
   ['Seguridad de la API', 'MockMvc con Spring Security', '3', 'Token CSRF y cabeceras de seguridad'],
   ['Unitarias (frontend)', 'Vitest', '21', 'Validaciones del cliente y cliente HTTP'],
-  ['Componentes (frontend)', 'Vitest y Testing Library', '11', 'Campo de formulario, registro en dos pasos y asistente'],
+  ['Componentes (frontend)', 'Vitest y Testing Library', '13', 'Campo de formulario, inicio de sesión, registro en dos pasos y asistente'],
 ]
 const cargaYEstres = [
   ['Carga (uso esperado)', '30 durante 2 minutos', '12 692', '72', '140 ms', '284 ms', '0'],
@@ -71,7 +71,7 @@ const owasp = [
   ['A04 Diseño inseguro', 'Reglas de negocio solo en el backend y escenarios de abuso en la especificación.'],
   ['A05 Configuración insegura', 'Cabeceras de seguridad (CSP, HSTS, X-Frame-Options, nosniff, aislamiento entre orígenes), errores sin trazas internas y contenedores sin usuario administrador.'],
   ['A06 Componentes vulnerables', 'Dependabot semanal, npm audit en cada Pull Request y acciones del pipeline fijadas por commit.'],
-  ['A07 Fallas de autenticación', 'Bloqueo de la cuenta tras 3 intentos, límite de 10 intentos por minuto y por IP, verificación de correo y cookie HttpOnly, Secure y SameSite=Strict.'],
+  ['A07 Fallas de autenticación', 'Bloqueo de la cuenta tras 3 intentos con correo de advertencia al dueño, aviso por correo de cada cambio de contraseña, límite de 10 intentos por minuto y por IP, verificación de correo y cookie HttpOnly, Secure y SameSite=Strict.'],
   ['A08 Integridad de software y datos', 'El despliegue solo ocurre si la integración continua pasa; migraciones versionadas con Flyway.'],
   ['A09 Registro y monitoreo', 'Logs con traceId, auditoría de accesos y acciones, métricas y alertas en Prometheus.'],
   ['A10 SSRF', 'El backend no descarga recursos de direcciones que envíe el usuario.'],
@@ -110,7 +110,8 @@ const otrasApis = [
 async function pru01() {
   reiniciar()
   const trazabilidad = [
-    ['HU-01 Iniciar sesión', 'Inicio de sesión correcto · Credenciales incorrectas · Bloqueo tras tres intentos fallidos', 'AutenticacionApiTest'],
+    ['HU-01 Iniciar sesión', 'Inicio de sesión correcto · Credenciales incorrectas · Bloqueo tras tres intentos fallidos · Correo de advertencia por bloqueo · Aviso de la regla de bloqueo', 'AutenticacionApiTest · Login.test.jsx'],
+    ['HU-06 Cambiar contraseña', 'Aviso de cambio de contraseña', 'AutenticacionApiTest'],
     ['HU-02 Crear cuenta', 'Correo no institucional', 'Registro.test.jsx · validaciones.test.js'],
     ['HU-07 Registrar solicitud', 'Registro correcto · Datos incompletos', 'FlujoSolicitudApiTest'],
     ['HU-09 Adjuntar evidencias', 'Archivo no permitido · Archivo demasiado grande · Adjuntar y descargar una evidencia', 'validaciones.test.js · FlujoSolicitudApiTest'],
@@ -161,7 +162,7 @@ async function pru01() {
       ['SolicitudPlazosTest', 'Unitaria', 'Fecha límite por prioridad, recálculo al repriorizar, vencida y por vencer', '5'],
       ['DiasHabilesTest', 'Unitaria', 'Días hábiles del cierre automático, sin sábados ni domingos', '5'],
       ['LimiteIntentosFilterTest', 'Unitaria', 'Límite de intentos por IP en las rutas de acceso (429)', '3'],
-      ['AutenticacionApiTest', 'Integración y API', 'Inicio de sesión, cookie HttpOnly, 401, 400 con error por campo, bloqueo (423) y 403 por rol', '7'],
+      ['AutenticacionApiTest', 'Integración y API', 'Inicio de sesión, cookie HttpOnly, 401, 400 con error por campo, bloqueo (423) con correo de advertencia, aviso de cambio de contraseña y 403 por rol', '8'],
       ['FlujoSolicitudApiTest', 'Integración y API', 'Recorrido completo de los 6 estados guardado en MySQL; códigos 400, 403, 404 y 409; evidencia guardada en la base de datos; ubicaciones de la FISI en orden', '11'],
       ['AsistenteApiTest', 'Integración y API', 'Respuestas del asistente con enlaces, solicitudes ajenas no reveladas, límite de mensajes (429)', '7'],
       ['SeguridadApiTest', 'Seguridad', 'Petición sin token CSRF rechazada, flujo del navegador con el token, cabeceras de seguridad', '3'],
@@ -169,6 +170,7 @@ async function pru01() {
       ['validaciones.test.js', 'Unitaria', 'Correo institucional, contraseña, longitud de la descripción y evidencias', '16'],
       ['cliente.test.js', 'Unitaria', 'Envío del token CSRF, errores por campo, sesión vencida y error de red', '5'],
       ['Campo.test.jsx', 'Componente', 'Etiqueta asociada, error anunciado a lectores de pantalla y mostrar contraseña', '4'],
+      ['Login.test.jsx', 'Componente', 'Error de credenciales con la regla de bloqueo, sin revelar cuántos intentos quedan', '2'],
       ['Registro.test.jsx', 'Componente', 'Registro en dos pasos: no avanza con datos vacíos y valida correo y contraseñas', '3'],
       ['Asistente.test.jsx', 'Componente', 'Sugerencias por rol, respuesta con enlaces, historial y error del servidor', '4'],
     ], [24, 16, 50, 10]),
@@ -270,7 +272,7 @@ async function man01() {
     h2('2.1. Iniciar sesión'),
     ...paso([`Abre ${URL_APP} en tu navegador.`, 'Escribe tu correo institucional y tu contraseña.', 'Presiona "Ingresar". El sistema te lleva al inicio de tu rol.']),
     ...figura(CAP('mk-01-login'), 480, 'Pantalla de acceso'),
-    p('Después de 3 intentos fallidos la cuenta se bloquea 15 minutos por seguridad. Puedes esperar o recuperar tu contraseña.'),
+    p('Después de 3 intentos fallidos la cuenta se bloquea 15 minutos por seguridad y te llega un correo de advertencia. Puedes esperar o recuperar tu contraseña. Si no fuiste tú quien intentó ingresar, cambia tu contraseña.'),
     h2('2.2. Crear una cuenta'),
     p('Solo los solicitantes crean su propia cuenta; las cuentas del personal las crea el administrador.'),
     ...paso([
@@ -369,6 +371,8 @@ async function man01() {
       ['Solicitud cerrada', 'Solicitante'],
       ['Solicitud por vencer', 'Técnico'],
       ['Solicitud vencida', 'Técnico y supervisores del área'],
+      ['Cuenta bloqueada por 3 intentos fallidos', 'Dueño de la cuenta, con un enlace para cambiar la contraseña'],
+      ['Contraseña cambiada o restablecida', 'Dueño de la cuenta, con un enlace para recuperarla si no fue él'],
     ], [45, 55]),
     ...figura(CAP('ev-09-correo-alerta'), 380, 'Correo de alerta'),
 
@@ -728,6 +732,7 @@ async function inf02() {
     ...tablaN('Medidas agregadas en la Fase III', ['Medida', 'Detalle'], [
       ['Token CSRF', 'Cookie XSRF-TOKEN y cabecera X-XSRF-TOKEN en cada petición que cambia datos'],
       ['Límite de intentos por IP', '10 por minuto en inicio de sesión, registro y recuperación'],
+      ['Correos de seguridad', 'Advertencia al bloquearse la cuenta y aviso de cada cambio de contraseña, solo al dueño del correo'],
       ['Cabeceras de seguridad', 'Política de contenido, HSTS, protección contra marcos y aislamiento entre orígenes'],
       ['Análisis automático', 'Semgrep, npm audit y Dependabot en el pipeline'],
       ['Secretos', 'Solo en variables de entorno y en los paneles de los servicios; nunca en el código'],

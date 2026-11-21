@@ -34,7 +34,7 @@ Base: el enunciado del profesor (arquitectura React → API REST Spring Boot →
    │
    ▼
  MySQL 8  (esquema versionado con Flyway)
- Archivos de evidencias: carpeta local / volumen Docker  →  [futuro] almacenamiento en la nube
+ Archivos de evidencias: en MySQL (tabla archivo), porque el disco del servidor en la nube es temporal
  Correo: Mailpit en desarrollo  →  SMTP transaccional en producción
 ```
 

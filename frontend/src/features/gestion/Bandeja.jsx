@@ -9,6 +9,7 @@ import { InsigniaEstado, InsigniaPlazo, InsigniaPrioridad } from '../../componen
 import { Segmentado } from '../../components/ui/Navegacion'
 import { useToast } from '../../components/ui/Toast'
 import { useCarga } from '../../hooks/useCarga'
+import { useCatalogos } from '../../hooks/useCatalogos'
 import { aFecha, restante } from '../../utils/fechas'
 import { ChipCategoria } from '../solicitudes/componentes'
 
@@ -55,6 +56,7 @@ function FilaBandeja({ s, alIniciar, iniciando }) {
 /** T-01 Mi bandeja: qué atender primero (D3: lista ordenada por fecha límite, agrupada). */
 export function Bandeja() {
   const toast = useToast()
+  const catalogos = useCatalogos()
   const [prioridad, setPrioridad] = useState('todas')
   const [iniciando, setIniciando] = useState(null)
   const { datos, error, cargando, recargar } = useCarga(
@@ -131,9 +133,7 @@ export function Bandeja() {
         alCambiar={setPrioridad}
         opciones={[
           { valor: 'todas', texto: 'Todas' },
-          { valor: 'ALTA', texto: 'Alta' },
-          { valor: 'MEDIA', texto: 'Media' },
-          { valor: 'BAJA', texto: 'Baja' },
+          ...(catalogos?.prioridades || []).map((p) => ({ valor: p.codigo, texto: p.nombre })),
         ]}
       />
 

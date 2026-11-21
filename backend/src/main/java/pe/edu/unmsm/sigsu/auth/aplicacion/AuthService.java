@@ -21,6 +21,7 @@ import pe.edu.unmsm.sigsu.comun.correo.PlantillaCorreo;
 import pe.edu.unmsm.sigsu.comun.error.ApiException;
 import pe.edu.unmsm.sigsu.comun.util.Tokens;
 import pe.edu.unmsm.sigsu.usuarios.aplicacion.Avatares;
+import pe.edu.unmsm.sigsu.usuarios.aplicacion.AvisosSeguridad;
 import pe.edu.unmsm.sigsu.usuarios.datos.UsuarioRepository;
 import pe.edu.unmsm.sigsu.usuarios.dominio.EstadoCuenta;
 import pe.edu.unmsm.sigsu.usuarios.dominio.Rol;
@@ -48,9 +49,11 @@ public class AuthService {
     private final AuditoriaService auditoria;
     private final AppProperties props;
     private final Clock reloj;
+    private final AvisosSeguridad avisos;
 
     public AuthService(UsuarioRepository usuarios, TokenUsuarioRepository tokens, PasswordEncoder encoder,
-            EmailSender correo, AuditoriaService auditoria, AppProperties props, Clock reloj) {
+            EmailSender correo, AuditoriaService auditoria, AppProperties props, Clock reloj, AvisosSeguridad avisos) {
+        this.avisos = avisos;
         this.usuarios = usuarios;
         this.tokens = tokens;
         this.encoder = encoder;
@@ -84,6 +87,7 @@ public class AuthService {
                 u.setBloqueadoHasta(ahora.plus(BLOQUEO));
                 auditoria.registrar(u.getId(), "CUENTA_BLOQUEADA", "usuario", String.valueOf(u.getId()),
                         MAX_INTENTOS + " intentos fallidos");
+                avisos.cuentaBloqueada(u, MAX_INTENTOS, BLOQUEO.toMinutes());
                 throw new ApiException(HttpStatus.LOCKED, "CUENTA_BLOQUEADA",
                         "Por seguridad bloqueamos tu cuenta 15 minutos tras " + MAX_INTENTOS
                                 + " intentos fallidos. Puedes esperar o recuperar tu contraseña.");
@@ -188,6 +192,7 @@ public class AuthService {
         u.setBloqueadoHasta(null);
         t.setUsadoEn(LocalDateTime.now(reloj));
         auditoria.registrar(u.getId(), "CONTRASENA_RESTABLECIDA", "usuario", String.valueOf(u.getId()), null);
+        avisos.contrasenaCambiada(u);
     }
 
     private void enviarVerificacion(Usuario u) {

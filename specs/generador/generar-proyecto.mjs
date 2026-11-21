@@ -125,8 +125,8 @@ export const componentes = [
   ['Frontend', 'React 19, Vite, React Router, CSS propio', 'Interfaz web responsive por rol'],
   ['API REST', 'Spring Boot 4.1, Spring Security, Bean Validation', 'Reglas de negocio, seguridad y servicios'],
   ['Base de datos', 'MySQL 8 con Flyway', 'Persistencia y relaciones'],
-  ['Correo', 'Mailpit en desarrollo; SMTP en producción', 'Verificación, recuperación y avisos'],
-  ['Archivos', 'Carpeta local o volumen; almacenamiento en la nube en producción', 'Evidencias'],
+  ['Correo', 'Mailpit en desarrollo; API de Brevo en producción', 'Verificación, recuperación y avisos'],
+  ['Archivos', 'Tabla de la base de datos MySQL', 'Evidencias'],
   ['DevOps', 'Git con ramas, Docker, GitHub Actions, proveedor cloud', 'Integración y despliegue continuos'],
   ['Observabilidad', 'Actuator, Micrometer, Prometheus, OpenTelemetry', 'Logs, métricas y trazas'],
 ]
@@ -557,6 +557,12 @@ export const usosIA = [
   ['IA-11', 'Generar las pruebas automatizadas del backend y del frontend a partir de los escenarios BDD', 'Pruebas unitarias, de integración y de API (JUnit, Testcontainers, MockMvc) y de componentes (Vitest, Testing Library)', 'Sí', 'Ejecución de las 64 pruebas y contraste de cada expectativa con la especificación', '4: códigos 404 en lugar de 403 para solicitudes ajenas, secreto JWT en Base64, imagen MySQL 8.4 y versión estable de Vitest'],
   ['IA-12', 'Diseñar e implementar el asistente (chatbot) con Gemini y un modo guiado de respaldo', 'Historia HU-40 con 4 escenarios, módulo asistente en el backend y panel de conversación en el frontend', 'Sí', 'Pruebas de API (incluida la de no revelar solicitudes ajenas) y prueba en el navegador', '1: los enlaces los genera el servidor, no el modelo'],
   ['IA-13', 'Configurar la observabilidad y ejecutar las pruebas de carga, estrés y seguridad dinámica', 'Trazas con OpenTelemetry, métricas y alertas en Prometheus, script de k6 y escaneo con OWASP ZAP', 'Sí', 'Ejecución real de cada herramienta y revisión de sus resultados', '2: arranque con MySQL recién iniciado y variable de trazas vacía, ambos detectados al probar'],
+  ['IA-14', 'Diagnosticar las fallas del pipeline y del despliegue en Render a partir de los logs', 'Exclusión del informe de ZAP en Semgrep; salud del servicio sin depender del correo; envío de correo por la API HTTPS de Brevo', 'Sí', 'Pruebas del backend, prueba real del envío con la API y despliegue en línea verificado desde fuera', '2: variables de entorno con texto de ejemplo, corregidas por la responsable en el panel'],
+  ['IA-15', 'Guardar las evidencias en la base de datos y cargar las ubicaciones reales de la FISI', 'Migraciones V3 y V4, almacenamiento en MySQL y orden natural de las ubicaciones', 'Sí', 'Dos pruebas nuevas de API (subir y descargar evidencia; ubicaciones) y revisión en el navegador', '3: números de aulas, reparto de laboratorios y pisos de las oficinas indicados por la responsable'],
+  ['IA-16', 'Reorganizar la vista de detalle de la solicitud para que sea más limpia', 'Seguimiento arriba a la derecha, datos en una cuadrícula y descripción sin datos repetidos', 'Sí', 'Capturas en escritorio y celular de los cuatro roles', '1: el seguimiento se subió porque es lo más consultado'],
+  ['IA-17', 'Redactar el informe final, el informe de pruebas y los manuales', 'Documentos INF-02, PRU-01, MAN-01 y MAN-02', 'Sí', 'Revisión de contenido contra el sistema en producción y contra el enunciado', 'Formato limpio, sin colores en el texto'],
+  ['IA-18', 'Agregar correos de seguridad y el aviso de la regla de bloqueo en el inicio de sesión', 'Escenarios BDD nuevos en HU-01 y HU-06, servicio AvisosSeguridad y aviso en el formulario de acceso', 'Sí', 'Pruebas de API y de componente, y correo de bloqueo recibido en Mailpit', '1: el aviso no indica cuántos intentos quedan, para no revelar si el correo existe'],
+  ['IA-19', 'Agregar la prioridad Urgente para lo que debe resolverse el mismo día', 'Migración V5, regla de prioridad sugerida en el servidor y en el formulario, y filtro de la bandeja leído del catálogo', 'Sí', 'Prueba de API con los dos casos (Alta a Urgente y Media a Alta) y migración aplicada sobre datos existentes', '1: electricidad e iluminación pasó a Alta, propuesto y aprobado por la responsable'],
 ]
 
 async function pry06() {

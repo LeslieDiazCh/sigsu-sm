@@ -210,7 +210,7 @@ export function AppLayout() {
 }
 
 /** Encabezado de cada página: título = nombre de la vista, migas de pan y acciones. */
-export function Encabezado({ titulo, subtitulo, migas, acciones }) {
+export function Encabezado({ titulo, subtitulo, migas, acciones, extra }) {
   useEffect(() => {
     document.title = `${titulo} · SIGSU-SM`
   }, [titulo])
@@ -229,6 +229,7 @@ export function Encabezado({ titulo, subtitulo, migas, acciones }) {
         )}
         <h1>{titulo}</h1>
         {subtitulo && <p className="encabezado__subtitulo">{subtitulo}</p>}
+        {extra && <div className="encabezado__extra">{extra}</div>}
       </div>
       {acciones && <div className="encabezado__acciones">{acciones}</div>}
     </div>

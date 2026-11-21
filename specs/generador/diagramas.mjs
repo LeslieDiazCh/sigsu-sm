@@ -137,6 +137,7 @@ D['dg-06-entidad-relacion'] = `erDiagram
   SOLICITUD ||--o{ HISTORIAL_ESTADO : "registra transiciones"
   SOLICITUD ||--o{ COMENTARIO : "tiene"
   SOLICITUD ||--o{ EVIDENCIA : "adjunta"
+  EVIDENCIA ||--|| ARCHIVO : "guarda su contenido en"
   SOLICITUD ||--o{ SEGUIDOR : "es seguida por"
   SOLICITUD |o--o{ SOLICITUD : "duplicada de"
   AREA ||--o{ CATEGORIA : "es responsable de"
@@ -214,8 +215,13 @@ D['dg-06-entidad-relacion'] = `erDiagram
   EVIDENCIA {
     bigint id PK
     bigint solicitud_id FK
+    varchar ruta
     varchar tipo_contenido
     bigint tamano
+  }
+  ARCHIVO {
+    varchar ruta PK
+    longblob contenido
   }
   NOTIFICACION {
     bigint id PK

@@ -1,7 +1,10 @@
 package pe.edu.unmsm.sigsu.catalogos.dominio;
 
 import java.util.ArrayDeque;
+import java.util.Comparator;
 import java.util.Deque;
+import java.util.Locale;
+import java.util.regex.Pattern;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -32,6 +35,12 @@ public class Ubicacion {
 
     private String nombre;
     private boolean activo = true;
+
+    private static final Pattern NUMERO = Pattern.compile("\\d+");
+
+    /** Orden natural por nombre: "Laboratorio 2" va antes que "Laboratorio 10" (no orden alfabético puro). */
+    public static final Comparator<Ubicacion> ORDEN_NATURAL = Comparator.comparing(
+            u -> NUMERO.matcher(u.getNombre().toLowerCase(Locale.ROOT)).replaceAll(m -> "%09d".formatted(Long.parseLong(m.group()))));
 
     /** Ruta completa legible: "Ciudad Universitaria › FISI › Piso 2 › Aula 204". */
     public String ruta() {

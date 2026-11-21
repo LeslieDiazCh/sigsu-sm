@@ -85,6 +85,10 @@ export function Login() {
             }
           >
             {reenviado ? 'Te enviamos un nuevo enlace de confirmación. Revisa tu correo.' : errorServidor.message}
+            {/* Regla de bloqueo (HU-01): se recuerda sin decir cuántos intentos quedan, para no revelar si el correo existe */}
+            {errorServidor.codigo === 'CREDENCIALES' && (
+              <span className="alerta__nota">Por seguridad, tras 3 intentos fallidos la cuenta se bloquea 15 minutos.</span>
+            )}
           </Alerta>
         )}
 

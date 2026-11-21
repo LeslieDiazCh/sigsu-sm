@@ -2,6 +2,7 @@ package pe.edu.unmsm.sigsu.solicitudes;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -11,6 +12,8 @@ import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+
+import org.springframework.mock.web.MockMultipartFile;
 
 import com.jayway.jsonpath.JsonPath;
 
@@ -23,7 +26,7 @@ import pe.edu.unmsm.sigsu.PruebaIntegracion;
  */
 class FlujoSolicitudApiTest extends PruebaIntegracion {
 
-    /** Laboratorio 3, Facultad de Ingeniería de Sistemas e Informática (V2__catalogos_iniciales.sql). */
+    /** Laboratorio 3, piso 3 del Pabellón antiguo de la FISI (V2 y V4 de las migraciones). */
     private static final long LABORATORIO_3 = 1005;
 
     private Cookie valeria;
@@ -138,6 +141,71 @@ class FlujoSolicitudApiTest extends PruebaIntegracion {
         transicion(jorge, codigo, json("accion", "ASIGNAR", "prioridadId", prioridadMedia, "tecnicoId", idAna), 200);
         transicion(ana, codigo, json("accion", "INICIAR"), 200);
         transicion(ana, codigo, json("accion", "RESOLVER", "notaSolucion", "Listo."), 400);
+    }
+
+    @Test
+    @DisplayName("Si impide usar el ambiente, la prioridad sube un nivel: Alta pasa a Urgente (4 h) y Media a Alta (24 h)")
+    void prioridadUrgente() throws Exception {
+        String categorias = mvc.perform(get("/api/v1/categorias").cookie(valeria)).andReturn().getResponse().getContentAsString();
+        long equipos = ((List<Number>) JsonPath.read(categorias, "$[?(@.nombre == 'Equipos de cómputo')].id")).get(0).longValue();
+
+        // Red e Internet es Alta por defecto → Urgente
+        String urgente = mvc.perform(conJson(post("/api/v1/solicitudes"), valeria,
+                json("categoriaId", redInternet, "ubicacionId", LABORATORIO_3,
+                        "descripcion", "No hay Internet en el laboratorio y la clase empieza ahora.", "impideUso", true)))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.prioridad.codigo").value("URGENTE"))
+                .andReturn().getResponse().getContentAsString();
+        assertThat(horasDePlazo(urgente)).isEqualTo(4);
+
+        // Equipos de cómputo es Media por defecto → Alta
+        String alta = mvc.perform(conJson(post("/api/v1/solicitudes"), valeria,
+                json("categoriaId", equipos, "ubicacionId", LABORATORIO_3,
+                        "descripcion", "Ninguna computadora del laboratorio enciende desde la mañana.", "impideUso", true)))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.prioridad.codigo").value("ALTA"))
+                .andReturn().getResponse().getContentAsString();
+        assertThat(horasDePlazo(alta)).isEqualTo(24);
+    }
+
+    private static long horasDePlazo(String solicitud) {
+        java.time.LocalDateTime registro = java.time.LocalDateTime.parse(JsonPath.read(solicitud, "$.fechaRegistro"));
+        java.time.LocalDateTime limite = java.time.LocalDateTime.parse(JsonPath.read(solicitud, "$.fechaLimite"));
+        return java.time.Duration.between(registro, limite).toHours();
+    }
+
+    @Test
+    @DisplayName("La evidencia se guarda en la base de datos y se descarga igual que se subió")
+    void evidenciaEnBaseDeDatos() throws Exception {
+        String codigo = registrar("El monitor del laboratorio muestra rayas de colores.");
+        // PNG mínimo válido: el servidor valida la firma real del archivo, no la extensión
+        byte[] png = java.util.Base64.getDecoder().decode(
+                "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==");
+        String cuerpo = mvc.perform(multipart("/api/v1/solicitudes/" + codigo + "/evidencias")
+                        .file(new MockMultipartFile("archivo", "monitor.png", "image/png", png)).cookie(valeria))
+                .andExpect(status().isCreated())
+                .andReturn().getResponse().getContentAsString();
+        long id = ((Number) JsonPath.read(cuerpo, "$.id")).longValue();
+
+        byte[] descargado = mvc.perform(get("/api/v1/evidencias/" + id).cookie(valeria))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsByteArray();
+        assertThat(descargado).isEqualTo(png);
+        // Para quien no puede ver la solicitud, la evidencia no existe
+        mvc.perform(get("/api/v1/evidencias/" + id).cookie(ingresar(MARTIN))).andExpect(status().isNotFound());
+    }
+
+    @Test
+    @DisplayName("Ubicaciones reales de la FISI en orden natural (Laboratorio 6 antes que Laboratorio 10)")
+    void ubicacionesFisi() throws Exception {
+        String edificios = mvc.perform(get("/api/v1/ubicaciones").param("padreId", "1").cookie(valeria))
+                .andReturn().getResponse().getContentAsString();
+        assertThat((List<String>) JsonPath.read(edificios, "$[*].nombre"))
+                .contains("FISI – Pabellón antiguo", "FISI – Pabellón nuevo", "FISI – Áreas comunes");
+        String piso3Nuevo = mvc.perform(get("/api/v1/ubicaciones").param("padreId", "152").cookie(valeria))
+                .andReturn().getResponse().getContentAsString();
+        assertThat((List<String>) JsonPath.read(piso3Nuevo, "$[*].nombre")).containsExactly(
+                "Laboratorio 6", "Laboratorio 7", "Laboratorio 8", "Laboratorio 9", "Laboratorio 10", "Servicios higiénicos");
     }
 
     @Test

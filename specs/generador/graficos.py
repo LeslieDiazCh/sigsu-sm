@@ -95,14 +95,14 @@ def hooks_react():
 
 
 def pruebas_por_tipo():
-    datos = [("Componentes (frontend)", 11), ("Unitarias (frontend)", 21), ("Seguridad (API)", 3),
-             ("Integración y API", 24), ("Unitarias (backend)", 27)]
+    datos = [("Componentes (frontend)", 13), ("Unitarias (frontend)", 21), ("Seguridad (API)", 3),
+             ("Integración y API", 28), ("Unitarias (backend)", 27)]
     fig, ax = plt.subplots(figsize=(8, 3.4))
     barras = ax.barh([d[0] for d in datos], [d[1] for d in datos], color="#6D5DFC", height=0.6)
     for b, (_, v) in zip(barras, datos):
         ax.text(b.get_width() + 0.3, b.get_y() + b.get_height() / 2, str(v), va="center", color=TINTA, fontsize=10.5, fontweight="bold")
     ejes_limpios(ax)
-    ax.set_xlabel("Pruebas automatizadas (86 en total)")
+    ax.set_xlabel("Pruebas automatizadas (92 en total)")
     guardar(fig, "gr-05-pruebas-tipo.png")
 
 

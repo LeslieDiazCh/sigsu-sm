@@ -86,7 +86,7 @@ await est.goto(`${BASE}/solicitudes/nueva`)
 await par(est, '04-registrar-paso1')
 await est.getByRole('button', { name: /Equipos de cómputo/ }).click()
 const sel = est.locator('.cascada select')
-for (const [i, texto] of [[0, 'Ciudad Universitaria'], [1, 'Facultad de Ingeniería de Sistemas e Informática'], [2, 'Piso 2'], [3, 'Laboratorio 2']]) {
+for (const [i, texto] of [[0, 'Ciudad Universitaria'], [1, 'FISI – Pabellón antiguo'], [2, 'Piso 3'], [3, 'Laboratorio 2']]) {
   await sel.nth(i).selectOption({ label: texto })
   await est.waitForTimeout(350)
 }
@@ -143,11 +143,11 @@ const ev = await sesion('martin.paredes@unmsm.edu.pe')
 await ev.goto(`${BASE}/solicitudes/nueva`)
 await ev.getByRole('button', { name: /Electricidad e iluminación/ }).click()
 const sel2 = ev.locator('.cascada select')
-for (const [i, texto] of [[0, 'Ciudad Universitaria'], [1, 'Facultad de Ingeniería de Sistemas e Informática'], [2, 'Piso 3'], [3, 'Sala de docentes']]) {
+for (const [i, texto] of [[0, 'Ciudad Universitaria'], [1, 'FISI – Pabellón nuevo'], [2, 'Piso 2'], [3, 'Aula 205 NP']]) {
   await sel2.nth(i).selectOption({ label: texto })
   await ev.waitForTimeout(350)
 }
-await ev.locator('textarea').fill('Dos fluorescentes de la sala de docentes parpadean y uno ya no enciende.')
+await ev.locator('textarea').fill('Dos fluorescentes del aula 205 NP parpadean y uno ya no enciende.')
 await ev.getByRole('button', { name: 'Continuar', exact: true }).click()
 await par(ev, 'ev-01-revisar', false)
 await ev.getByRole('button', { name: 'Registrar solicitud' }).click()

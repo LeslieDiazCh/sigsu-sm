@@ -73,6 +73,8 @@ export const historias = [
       'Con credenciales correctas se abre la sesión y el usuario llega al inicio de su rol: Inicio (solicitante), Mi bandeja (técnico), Por evaluar (supervisor) o Usuarios (administrador).',
       'Ante credenciales incorrectas se muestra "Correo o contraseña incorrectos." sin revelar si el correo existe.',
       'Después de 3 intentos fallidos consecutivos la cuenta se bloquea 15 minutos.',
+      'Desde el primer intento fallido, el formulario recuerda que tras 3 intentos fallidos la cuenta se bloquea 15 minutos, sin indicar cuántos intentos quedan (eso revelaría que el correo existe).',
+      'Al bloquearse la cuenta, el dueño recibe un correo de advertencia con la fecha y hora y un enlace para cambiar su contraseña.',
       'Una cuenta sin verificar o inactiva no ingresa y recibe un mensaje que indica cómo proceder.',
       'La sesión dura 8 horas; al vencer, el sistema pide ingresar de nuevo y luego regresa a la página donde estaba.',
     ],
@@ -81,12 +83,16 @@ export const historias = [
       ['Frontend', 'Contexto de sesión, redirección por rol y manejo de sesión expirada'],
       ['Backend', 'Endpoint de inicio de sesión que emite el JWT en una cookie HttpOnly'],
       ['Backend', 'Bloqueo temporal por intentos fallidos y registro en auditoría'],
+      ['Backend', 'Correo de advertencia al bloquearse la cuenta'],
+      ['Frontend', 'Aviso de la regla de bloqueo tras un intento fallido'],
       ['Base de datos', 'Columnas de intentos fallidos, bloqueo y último acceso en la tabla usuario'],
     ],
     [
       { t: 'Inicio de sesión correcto', p: [['Dado', 'que la supervisora tiene una cuenta activa'], ['Cuando', 'ingresa su correo institucional y su contraseña correcta'], ['Entonces', 'el sistema abre su sesión'], ['Y', 'la lleva a la vista "Por evaluar"']] },
       { t: 'Credenciales incorrectas', p: [['Dado', 'que el usuario está en la pantalla de inicio de sesión'], ['Cuando', 'ingresa una contraseña incorrecta'], ['Entonces', 'el sistema muestra "Correo o contraseña incorrectos."'], ['Y', 'no abre la sesión']] },
       { t: 'Bloqueo tras tres intentos fallidos', p: [['Dado', 'que el usuario ya falló dos veces su contraseña'], ['Cuando', 'la ingresa mal por tercera vez'], ['Entonces', 'el sistema bloquea la cuenta por 15 minutos'], ['Y', 'muestra cuánto tiempo debe esperar o que puede recuperar su contraseña']] },
+      { t: 'Correo de advertencia por bloqueo', p: [['Dado', 'que alguien falló tres veces la contraseña de la cuenta de un docente'], ['Cuando', 'el sistema bloquea la cuenta'], ['Entonces', 'el docente recibe un correo que avisa del bloqueo con la fecha y hora'], ['Y', 'el correo incluye un enlace para cambiar su contraseña si no fue él']] },
+      { t: 'Aviso de la regla de bloqueo', p: [['Dado', 'que el usuario ingresó una contraseña incorrecta'], ['Cuando', 'el sistema muestra el error'], ['Entonces', 'también indica que tras 3 intentos fallidos la cuenta se bloquea 15 minutos'], ['Y', 'no indica cuántos intentos le quedan']] },
       { t: 'Cuenta sin verificar', p: [['Dado', 'que el estudiante creó su cuenta y no confirmó su correo'], ['Cuando', 'intenta iniciar sesión con datos correctos'], ['Entonces', 'el sistema le pide confirmar su correo'], ['Y', 'le ofrece reenviar el enlace']] },
     ]),
 
@@ -138,6 +144,7 @@ export const historias = [
       'El enlace es de un solo uso y vence a los 30 minutos.',
       'La nueva contraseña tiene al menos 8 caracteres y requiere confirmación.',
       'Al restablecer la contraseña se desbloquea la cuenta y se anulan los enlaces anteriores.',
+      'Después de restablecerla, el usuario recibe un correo que confirma el cambio, con la fecha y hora.',
     ],
     [
       ['Frontend', 'Pantallas "Recuperar contraseña" y "Crear nueva contraseña"'],
@@ -172,14 +179,17 @@ export const historias = [
       'Si la contraseña actual no es correcta, el error aparece junto a ese campo.',
       'La nueva contraseña debe ser distinta de la actual.',
       'Con una contraseña temporal, el sistema lleva al perfil y no permite usar otras pantallas hasta cambiarla.',
+      'Al cambiar la contraseña, el usuario recibe un correo de aviso con la fecha y hora y un enlace para recuperarla si no fue él.',
     ],
     [
       ['Frontend', 'Formulario de cambio de contraseña y bloqueo de navegación con contraseña temporal'],
       ['Backend', 'Cambio de contraseña con verificación de la actual y auditoría'],
+      ['Backend', 'Correo de aviso de cambio de contraseña'],
     ],
     [
       { t: 'Contraseña temporal obligatoria de cambiar', p: [['Dado', 'que el administrador creó la cuenta de un técnico con una contraseña temporal'], ['Cuando', 'el técnico inicia sesión e intenta abrir su bandeja'], ['Entonces', 'el sistema lo lleva a Mi perfil'], ['Y', 'le pide cambiar la contraseña antes de continuar']] },
       { t: 'Contraseña actual incorrecta', p: [['Dado', 'que el usuario está cambiando su contraseña'], ['Cuando', 'ingresa mal su contraseña actual'], ['Entonces', 'el sistema muestra "La contraseña actual no es correcta."'], ['Y', 'no cambia la contraseña']] },
+      { t: 'Aviso de cambio de contraseña', p: [['Dado', 'que la estudiante cambió su contraseña desde Mi perfil'], ['Cuando', 'el sistema guarda la nueva contraseña'], ['Entonces', 'le envía un correo que confirma el cambio con la fecha y hora'], ['Y', 'el correo indica cómo recuperar la cuenta si no fue ella']] },
     ]),
 
   // ============================================================ EP-02
@@ -190,7 +200,7 @@ export const historias = [
       'Las categorías se muestran en tarjetas con icono y ejemplos, agrupadas por área responsable.',
       'La ubicación se elige en cascada: sede, edificio o pabellón, piso y ambiente; el ambiente es obligatorio.',
       'La descripción es obligatoria, tiene entre 20 y 1000 caracteres y muestra un contador.',
-      'Si se marca "Impide usar el ambiente o trabajar", la prioridad sugerida sube a Alta.',
+      'Si se marca "Impide usar el ambiente o trabajar", la prioridad sugerida sube un nivel, como mínimo a Alta: una categoría de prioridad Alta pasa a Urgente (4 horas, se atiende el mismo día).',
       'Al registrar, el sistema genera un código único con formato SOL-AAAA-NNNNNN, deja el estado "Registrada" y calcula la fecha límite.',
       'La confirmación muestra el código, el estado y qué sigue.',
       'El botón se deshabilita mientras se envía y, si el envío falla, los datos ingresados se conservan.',
@@ -207,6 +217,7 @@ export const historias = [
       { t: 'Registro correcto', p: [['Dado', 'que el estudiante está autenticado'], ['Cuando', 'registra una solicitud con todos los datos obligatorios'], ['Entonces', 'el sistema debe registrar la solicitud'], ['Y', 'generar un código único'], ['Y', 'mostrar el estado "Registrada"']] },
       { t: 'Datos incompletos', p: [['Dado', 'que el estudiante está registrando una solicitud'], ['Cuando', 'omite un campo obligatorio'], ['Entonces', 'el sistema debe mostrar un mensaje de validación'], ['Y', 'no debe registrar la solicitud']] },
       { t: 'Problema que impide usar el ambiente', p: [['Dado', 'que el estudiante registra una solicitud de una categoría con prioridad Media'], ['Cuando', 'marca "Impide usar el ambiente o trabajar"'], ['Entonces', 'la solicitud se registra con prioridad Alta'], ['Y', 'su fecha límite es de 24 horas desde el registro']] },
+      { t: 'Problema urgente', p: [['Dado', 'que la docente registra una fuga de agua, categoría con prioridad Alta'], ['Cuando', 'marca "Impide usar el ambiente o trabajar"'], ['Entonces', 'la solicitud se registra con prioridad Urgente'], ['Y', 'su fecha límite es de 4 horas desde el registro']] },
     ]),
 
   H('HU-08', 'EP-02', 'estudiante', 'registrar una consulta administrativa', 'obtener una respuesta formal y con seguimiento', 'Should', 2, 'MVP',

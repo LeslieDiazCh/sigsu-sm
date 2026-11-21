@@ -95,8 +95,10 @@ export function NuevaSolicitud() {
 
   const prioridadSugerida = useMemo(() => {
     if (!categoria) return null
-    if (datos.impideUso) return catalogos.prioridades.find((p) => p.codigo === 'ALTA') || categoria.prioridadSugerida
-    return categoria.prioridadSugerida
+    // Igual que el servidor (D6): si impide usar el ambiente, sube un nivel, como mínimo a Alta (Alta pasa a Urgente)
+    if (!datos.impideUso) return categoria.prioridadSugerida
+    const yaEsAlta = ['ALTA', 'URGENTE'].includes(categoria.prioridadSugerida?.codigo)
+    return catalogos.prioridades.find((p) => p.codigo === (yaEsAlta ? 'URGENTE' : 'ALTA')) || categoria.prioridadSugerida
   }, [categoria, datos.impideUso, catalogos])
 
   const porArea = useMemo(() => {

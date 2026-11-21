@@ -399,16 +399,191 @@ a.tarjeta-sol:hover {
 }
 
 /* ============ Detalle de solicitud ============ */
+/* Escritorio: contenido a la izquierda; el seguimiento arriba a la derecha y fijo al bajar */
 .detalle {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 380px;
+  grid-template-columns: minmax(0, 1fr) 360px;
   gap: 20px;
   align-items: start;
 }
 
+.detalle__principal {
+  gap: 20px;
+}
+
+.detalle__seguimiento {
+  position: sticky;
+  top: 24px;
+  max-height: calc(100vh - 48px);
+  overflow-y: auto;
+}
+
+/* Pantallas angostas: una columna en el orden datos → seguimiento → problema → conversación */
 @media (max-width: 1180px) {
   .detalle {
-    grid-template-columns: 1fr;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 20px;
+  }
+
+  .detalle__principal {
+    display: contents;
+  }
+
+  .detalle__seguimiento {
+    position: static;
+    max-height: none;
+    order: 1;
+  }
+
+  .detalle__problema {
+    order: 2;
+  }
+
+  .detalle__conversacion {
+    order: 3;
+  }
+}
+
+.problema__cabecera {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.problema__ubicacion {
+  font-size: var(--texto-s);
+  color: var(--tinta-3);
+}
+
+.problema__ubicacion svg {
+  display: inline;
+  margin-right: 4px;
+  vertical-align: -2px;
+}
+
+.problema__subtitulo {
+  font-size: var(--texto-s);
+  font-weight: 700;
+  color: var(--tinta-2);
+}
+
+.problema__impide {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  align-self: flex-start;
+  padding: 6px 12px;
+  border-radius: var(--radio-pildora);
+  background: var(--error-suave);
+  color: var(--error);
+  font-size: var(--texto-s);
+  font-weight: 600;
+}
+
+/* Franja de datos: columnas separadas por líneas finas verticales */
+.detalle__datos {
+  padding: 16px 24px;
+}
+
+/* Cuadrícula 2 × 2: personas arriba, fechas abajo (la calificación, si existe, ocupa otra fila) */
+.datos {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin: 0;
+}
+
+.datos > div {
+  min-width: 0;
+  padding: 12px 0 12px 20px;
+  border-left: 1px solid var(--linea);
+  border-top: 1px solid var(--linea);
+}
+
+.datos > div:nth-child(odd) {
+  padding-left: 0;
+  padding-right: 20px;
+  border-left: 0;
+}
+
+.datos > div:nth-child(-n + 2) {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.datos > div:nth-last-child(-n + 2):nth-child(odd),
+.datos > div:last-child {
+  padding-bottom: 0;
+}
+
+.datos dt {
+  margin-bottom: 6px;
+  font-size: var(--texto-xs);
+  font-weight: 600;
+  color: var(--tinta-3);
+}
+
+.datos dd {
+  margin: 0;
+  color: var(--tinta);
+  font-weight: 600;
+}
+
+.datos__contacto {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: 6px;
+  font-size: var(--texto-xs);
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.datos__contacto a,
+.datos__contacto span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.datos__vencida {
+  color: var(--error) !important;
+}
+
+.datos__por-vencer {
+  color: var(--alerta) !important;
+}
+
+.datos__plazo {
+  display: block;
+  margin-top: 2px;
+  font-size: var(--texto-xs);
+  font-weight: 700;
+}
+
+/* En celular, las personas ocupan toda la fila; las fechas siguen lado a lado */
+@media (max-width: 640px) {
+  .datos > div:nth-child(-n + 2) {
+    grid-column: 1 / -1;
+    padding: 12px 0;
+    border-left: 0;
+    border-top: 1px solid var(--linea);
+  }
+
+  .datos > div:first-child {
+    padding-top: 0;
+    border-top: 0;
+  }
+
+  .datos > div:nth-child(3) {
+    padding-left: 0;
+    border-left: 0;
+  }
+
+  .datos > div:nth-child(4) {
+    padding-left: 16px;
+    border-left: 1px solid var(--linea);
   }
 }
 
@@ -807,4 +982,16 @@ a.tarjeta-sol:hover {
     width: 100%;
     padding-left: 36px;
   }
+}
+
+/* Detalle: menos aire entre el encabezado y el contenido para ver más sin hacer scroll */
+.detalle-pagina > .encabezado {
+  margin-bottom: 4px;
+}
+
+/* Un quinto dato (la calificación) ocupa toda la fila */
+.datos > div:nth-child(5) {
+  grid-column: 1 / -1;
+  padding: 12px 0 0;
+  border-left: 0;
 }

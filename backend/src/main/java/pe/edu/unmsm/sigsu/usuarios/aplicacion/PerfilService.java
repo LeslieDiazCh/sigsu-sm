@@ -20,11 +20,14 @@ public class PerfilService {
     private final UsuarioRepository usuarios;
     private final PasswordEncoder encoder;
     private final AuditoriaService auditoria;
+    private final AvisosSeguridad avisos;
 
-    public PerfilService(UsuarioRepository usuarios, PasswordEncoder encoder, AuditoriaService auditoria) {
+    public PerfilService(UsuarioRepository usuarios, PasswordEncoder encoder, AuditoriaService auditoria,
+            AvisosSeguridad avisos) {
         this.usuarios = usuarios;
         this.encoder = encoder;
         this.auditoria = auditoria;
+        this.avisos = avisos;
     }
 
     @Transactional(readOnly = true)
@@ -49,6 +52,7 @@ public class PerfilService {
         u.setContrasenaHash(encoder.encode(req.nueva()));
         u.setContrasenaTemporal(false);
         auditoria.registrar(id, "CAMBIO_CONTRASENA", "usuario", String.valueOf(id), null);
+        avisos.contrasenaCambiada(u);
     }
 
     public UsuarioDto cambiarAvatar(Long id, AvatarRequest req) {

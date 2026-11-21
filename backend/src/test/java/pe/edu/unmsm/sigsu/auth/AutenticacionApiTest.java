@@ -2,7 +2,12 @@ package pe.edu.unmsm.sigsu.auth;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.contains;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.verify;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -68,6 +73,17 @@ class AutenticacionApiTest extends PruebaIntegracion {
                 .content(json("correo", cuenta, "contrasena", CLAVE)))
                 .andExpect(status().isLocked())
                 .andExpect(jsonPath("$.codigo").value("CUENTA_BLOQUEADA"));
+        // El dueño de la cuenta recibe el correo de advertencia
+        verify(correo).enviar(eq(cuenta), contains("Bloqueamos tu cuenta"), anyString());
+    }
+
+    @Test
+    @DisplayName("Cambiar la contraseña envía un correo de aviso al dueño de la cuenta (HU-06)")
+    void avisoDeCambioDeContrasena() throws Exception {
+        String cuenta = "pedro.huaman@unmsm.edu.pe";
+        mvc.perform(conJson(put("/api/v1/perfil/contrasena"), ingresar(cuenta), json("actual", CLAVE, "nueva", "Otra-Clave-2026")))
+                .andExpect(status().is2xxSuccessful());
+        verify(correo).enviar(eq(cuenta), contains("Tu contraseña se cambió"), anyString());
     }
 
     @Test

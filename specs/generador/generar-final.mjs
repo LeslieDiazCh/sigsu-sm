@@ -837,9 +837,117 @@ async function inf02() {
   await guardar('INF-02_Informe_final.docx', hijos)
 }
 
+// =====================================================================================
+// RES-01 Resumen del proyecto: las cuatro fases en pocas páginas
+// =====================================================================================
+async function res01() {
+  reiniciar()
+  const hijos = [
+    ...portada('Resumen del proyecto', VERSION_FINAL),
+
+    h1('1. El proyecto en breve'),
+    p('SIGSU-SM es una aplicación web para registrar, priorizar, asignar, atender y medir las solicitudes de servicios de la universidad: mantenimiento, soporte informático, trámites, reservas de ambientes, limpieza y seguridad. Reemplaza los pedidos dispersos por correo, llamadas o formularios por un canal único, con un responsable, una fecha límite y un historial para cada solicitud.'),
+    ...tablaN('Datos clave', ['Elemento', 'Detalle'], [
+      ['Aplicación en línea', URL_APP],
+      ['Repositorio', REPOSITORIO],
+      ['Tecnologías', 'React (frontend), Spring Boot por capas (API REST), MySQL, Docker, GitHub Actions'],
+      ['Usuarios', 'Solicitante (estudiante, docente o personal administrativo), técnico, supervisor y administrador'],
+      ['Áreas que atienden', 'Infraestructura y Mantenimiento, Soporte Informático, Servicios Administrativos y Servicios Generales (13 categorías de servicio)'],
+      ['Responsable', RESPONSABLE],
+    ], [28, 72]),
+    ...tablaN('El sistema en cifras', ['Indicador', 'Cantidad'], [
+      ['Historias de usuario', String(historias.length)],
+      ['Escenarios BDD (Dado/Cuando/Entonces)', String(escenarios)],
+      ['Endpoints REST documentados', '63'],
+      ['Tablas de la base de datos', '18'],
+      ['Pruebas automatizadas', `${TOTAL_PRUEBAS} (${PRUEBAS_BACKEND} de backend y ${PRUEBAS_FRONTEND} de frontend)`],
+      ['Alertas de monitoreo', String(alertas.length)],
+      ['Usos de IA registrados', String(usosIA.length)],
+    ], [60, 40]),
+
+    h1('2. Las cuatro fases'),
+    ...tablaN('Qué se hizo en cada fase', ['Fase', 'Objetivo', 'Qué se hizo', 'Producto'], [
+      ['I. Análisis, especificación y prototipo', 'Definir qué se construye', 'Problema, objetivos, actores, alcance y requerimientos; épicas, historias, criterios y escenarios BDD; arquitectura; wireframes, mockups y prototipo', 'Diseño y especificación'],
+      ['II. Construcción full stack', 'Tener un MVP de punta a punta', 'Frontend en React, API REST en Spring Boot por capas, MySQL con migraciones; flujo completo de los 6 estados; dashboard con los 9 indicadores; administración', 'MVP funcional (semana 10)'],
+      ['III. APIs, nube, DevOps y seguridad', 'Llevar el sistema a producción de forma segura', 'Docker y 3 ambientes; CI/CD con GitHub Actions; despliegue en Vercel, Render y Aiven; API documentada; CSRF, límite de intentos, cabeceras y revisión OWASP', 'Release candidate'],
+      ['IV. Calidad, rendimiento, observabilidad y entrega', 'Asegurar la calidad y entregar', 'Pruebas unitarias, de integración, de aceptación, de seguridad (SAST y DAST), de carga y de estrés; logs, métricas, trazas y alertas; manuales e informes', 'Release final (semana 16)'],
+    ], [20, 18, 44, 18]),
+
+    h2('2.1. Fase I: análisis, especificación y prototipo'),
+    ...lista([
+      'Se identificó el problema y sus 7 consecuencias, y se definió un objetivo general y 7 específicos.',
+      `Se especificó con ${epicas.length} épicas, ${historias.length} historias priorizadas con MoSCoW, criterios de aceptación y ${escenarios} escenarios BDD en Gherkin.`,
+      'Se propuso la arquitectura: React, API REST con Spring Boot y MySQL, como pide el enunciado, en un monolito modular por dominio.',
+      'Se diseñaron wireframes, mockups y un prototipo navegable, responsive para celular.',
+    ]),
+    h2('2.2. Fase II: construcción full stack'),
+    ...lista([
+      'Los cinco módulos del enunciado: autenticación, registro de solicitudes, gestión, dashboard y administración.',
+      'La solicitud tiene los 11 datos pedidos y recorre los 6 estados: Registrada, En evaluación, Asignada, En atención, Resuelta y Cerrada.',
+      'Integración React → API REST → Spring Boot → MySQL demostrada con el flujo: iniciar sesión, registrar, guardar, consultar y cambiar de estado.',
+      'Presentación parcial e informe de la semana 10.',
+    ]),
+    h2('2.3. Fase III: APIs, nube, DevOps y seguridad'),
+    ...lista([
+      `Sistema publicado en ${URL_APP}, con despliegue automático cuando un cambio aprobado llega a la rama main.`,
+      'Git con ramas y Pull Requests; cada Pull Request compila, prueba y analiza la seguridad antes de integrarse.',
+      'API documentada con OpenAPI (Swagger) y comparada con GraphQL, gRPC, webhooks y API Gateway.',
+      'Seguridad: JWT en cookie HttpOnly, token CSRF, autorización por rol, límite de intentos por IP, bloqueo tras 3 intentos con correo de advertencia, aviso de cambio de contraseña y secretos solo en variables de entorno.',
+    ]),
+    h2('2.4. Fase IV: calidad, rendimiento, observabilidad y entrega'),
+    ...lista([
+      `${TOTAL_PRUEBAS} pruebas automatizadas, trazadas a las historias y escenarios que verifican.`,
+      'Seguridad: Semgrep sin hallazgos y OWASP ZAP sin fallas.',
+      'Rendimiento: con 30 usuarios simultáneos, el 95 % de las respuestas tarda 284 ms (el requisito es 500 ms); con 200 usuarios no hay errores.',
+      'Observabilidad: logs con identificador de traza, métricas y trazas con OpenTelemetry, y 5 alertas en Prometheus.',
+      'Entrega: informe final, informe de pruebas, manual de usuario y manual técnico.',
+    ]),
+
+    h1('3. Funciones que automatizan la atención'),
+    ...tablaN('Qué hace el sistema solo y qué decide una persona', ['Función', 'Qué hace', 'Quién decide'], [
+      ['Prioridad sugerida', 'Propone la prioridad según la categoría; si el problema impide usar el ambiente, la sube a Alta', 'El supervisor la confirma o la cambia'],
+      ['Fecha límite', 'Se calcula sola según la prioridad', 'Automático'],
+      ['Detección de duplicados', 'Avisa si ya hay una solicitud abierta parecida en el mismo ambiente', 'El solicitante decide seguir la existente o registrar otra'],
+      ['Técnico sugerido', 'Propone al técnico del área con menos solicitudes pendientes', 'El supervisor asigna'],
+      ['Alertas de vencimiento', 'Avisa en la aplicación y por correo cuando una solicitud está por vencer o venció', 'Automático, cada pocos minutos'],
+      ['Cierre automático', 'Cierra las solicitudes resueltas sin respuesta a los 3 días hábiles', 'Automático'],
+      ['Asistente con IA', 'Responde consultas sobre solicitudes, plazos y estados, solo con los datos que el usuario puede ver', 'No cambia datos; orienta'],
+    ], [22, 50, 28]),
+    p('La asignación no es automática a propósito: el supervisor confirma la prioridad y el técnico, porque conoce el contexto del área. El sistema le facilita la decisión con sugerencias y datos de carga.'),
+
+    h1('4. Cómo probarlo'),
+    ...lista([
+      `Abrir ${URL_APP}. Si nadie lo usó en los últimos 15 minutos, la primera carga tarda cerca de un minuto.`,
+      'Ingresar como solicitante y registrar una solicitud: categoría, ubicación (por ejemplo, FISI – Pabellón antiguo › Piso 2 › Aula 204 AP) y descripción.',
+      'Ingresar como supervisor, evaluarla y asignarla al técnico sugerido.',
+      'Ingresar como técnico, iniciar la atención y registrar la solución.',
+      'Volver como solicitante y confirmar la solución con una calificación.',
+      'Revisar el dashboard del supervisor y el seguimiento de la solicitud.',
+    ], true),
+
+    h1('5. Documentos entregados'),
+    ...tablaN('Dónde está cada cosa', ['Documento', 'Contenido'], [
+      ['INF-02 Informe final', 'El proyecto completo, Fases I a IV, en 21 secciones'],
+      ['INF-01 Informe parcial', 'Fases I y II, presentado en la semana 10'],
+      ['PRU-01 Informe de pruebas', 'Estrategia, resultados, trazabilidad, carga, estrés y seguridad'],
+      ['MAN-01 Manual de usuario', 'Uso del sistema por rol'],
+      ['MAN-02 Manual técnico', 'Instalación, configuración, despliegue, API y mantenimiento'],
+      ['ESP-01 a ESP-08 y PRY-01 a PRY-06', 'Especificación funcional y documentos de la Fase I'],
+    ], [34, 66]),
+
+    h1('6. Pendientes'),
+    ...lista([
+      'Pruebas con usuarios reales: el guion está preparado en PRU-01.',
+      'Autenticar un dominio propio en el servicio de correo, para que los avisos no lleguen a la carpeta de spam.',
+    ]),
+  ]
+  await guardar('RES-01_Resumen_del_proyecto.docx', hijos)
+}
+
 console.log('Documentos finales')
 await pru01()
 await man01()
 await man02()
 await inf02()
+await res01()
 console.log('Listo.')

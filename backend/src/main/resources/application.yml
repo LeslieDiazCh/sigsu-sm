@@ -28,6 +28,10 @@ spring:
     properties:
       mail.smtp.auth: ${MAIL_AUTH:false}
       mail.smtp.starttls.enable: ${MAIL_STARTTLS:false}
+      # Si el servidor de correo no responde, se abandona el envío en segundos (no se bloquea un hilo minutos)
+      mail.smtp.connectiontimeout: 5000
+      mail.smtp.timeout: 10000
+      mail.smtp.writetimeout: 10000
   jackson:
     deserialization:
       # Un booleano ausente en el JSON se interpreta como false (Jackson 3 lo rechaza por defecto).
@@ -52,6 +56,15 @@ management:
     web:
       exposure:
         include: health,info,metrics,prometheus
+  # El correo no decide si la aplicación está sana: un proveedor lento no debe tumbar el servicio
+  health:
+    mail:
+      enabled: false
+  # Prometheus lee las métricas en /actuator/prometheus; el envío por OTLP solo se activa si hay un colector
+  otlp:
+    metrics:
+      export:
+        enabled: ${OTLP_METRICAS:false}
   # Trazas con OpenTelemetry. Por defecto no se exportan (el traceId igual sale en los logs). Para enviarlas a
   # Jaeger se define la variable MANAGEMENT_OPENTELEMETRY_TRACING_EXPORT_OTLP_ENDPOINT=http://localhost:4318/v1/traces.
   # No se declara aquí con valor vacío: un endpoint vacío impide que la aplicación arranque.

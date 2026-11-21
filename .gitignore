@@ -25,3 +25,9 @@ backend/target/
 *.iml
 .DS_Store
 Thumbs.db
+
+# Documentos generados (Word, PowerPoint, capturas y diagramas): se guardan solo en local.
+# Se regeneran con los scripts de specs/generador (npm run capturas, diagramas, generar, final).
+specs/documentos/
+specs/generador/capturas/
+specs/generador/diagramas/

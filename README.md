@@ -33,7 +33,7 @@ Un solo canal para que estudiantes, docentes y personal administrativo **registr
 | Supervisor | `jorge.salazar@unmsm.edu.pe` | Por evaluar, Dashboard, Seguimiento |
 | Administrador | `admin@unmsm.edu.pe` | Usuarios, Categorías, Auditoría |
 
-La contraseña para todos los usuarios es: 11demopass
+La contraseña para todos los usuarios es: **11demopass**
 
 ## Levantarlo en tu PC
 

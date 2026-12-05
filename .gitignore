@@ -31,3 +31,11 @@ Thumbs.db
 specs/documentos/
 specs/generador/capturas/
 specs/generador/diagramas/
+
+# Herramientas de trabajo y material del curso: se quedan solo en la PC
+.claude/
+CLAUDE.md
+ESPECIFICACIONES-PROYECTO.md
+specs/notas/
+specs/generador/video-temporal/
+specs/generador/presentacion*.mjs

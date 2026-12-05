@@ -65,12 +65,27 @@ public class NotificacionListener {
 
             switch (e.tipo()) {
                 case REGISTRADA -> {
-                    paraSolicitanteYSeguidores(envios, s, new Mensaje("Registramos tu solicitud " + cod,
-                            "Un supervisor de " + area + " la evaluará. Te avisaremos cada cambio.", enlace, true));
+                    boolean urgente = "URGENTE".equals(e.detalle());
+                    if (urgente && tecnico != null) {
+                        // HU-41: ya se asignó sola; un único aviso al solicitante con el responsable.
+                        paraSolicitanteYSeguidores(envios, s, new Mensaje("Registramos tu solicitud urgente " + cod,
+                                "Ya está a cargo de " + tecnico.getNombreCompleto() + ", " + area + ". Plazo de atención: "
+                                        + s.getPrioridad().getPlazoHoras() + " h.", enlace, true));
+                    } else {
+                        paraSolicitanteYSeguidores(envios, s, new Mensaje("Registramos tu solicitud " + cod,
+                                "Un supervisor de " + area + " la evaluará. Te avisaremos cada cambio.", enlace, true));
+                    }
+                    String detalle = cod + " · " + s.getCategoria().getNombre() + " · " + s.getUbicacion().rutaCorta();
                     for (Usuario sup : supervisores(s)) {
-                        envios.put(sup.getId(), new Mensaje("Nueva solicitud por evaluar en " + area,
-                                cod + " · " + s.getCategoria().getNombre() + " · " + s.getUbicacion().rutaCorta(),
-                                enlace, false));
+                        if (!urgente) {
+                            envios.put(sup.getId(), new Mensaje("Nueva solicitud por evaluar en " + area, detalle, enlace, false));
+                        } else if (tecnico != null) {
+                            envios.put(sup.getId(), new Mensaje("Urgencia asignada automáticamente en " + area,
+                                    detalle + " · a cargo de " + tecnico.getNombreCompleto() + ". Puedes reasignarla.", enlace, false));
+                        } else {
+                            envios.put(sup.getId(), new Mensaje("Urgente: " + cod + " no tiene técnico disponible",
+                                    detalle + " · El área no tiene técnicos activos; asígnala cuanto antes.", enlace, true));
+                        }
                     }
                 }
                 case EN_EVALUACION -> paraSolicitanteYSeguidores(envios, s, new Mensaje(cod + " está en evaluación",
@@ -80,8 +95,11 @@ public class NotificacionListener {
                         envios.put(tecnico.getId(), new Mensaje("Te asignaron " + cod,
                                 s.getPrioridad().getNombre() + " · vence " + s.getFechaLimite().format(FECHA) + " · "
                                         + s.getUbicacion().rutaCorta(), enlace, true));
-                        paraSolicitanteYSeguidores(envios, s, new Mensaje("Tu solicitud " + cod + " ya tiene responsable",
-                                "Está a cargo de " + tecnico.getNombreCompleto() + ", " + area + ".", enlace, true));
+                        // En la asignación automática el solicitante ya lo supo con el aviso de registro.
+                        if (!"ASIGNAR_AUTOMATICO".equals(e.detalle())) {
+                            paraSolicitanteYSeguidores(envios, s, new Mensaje("Tu solicitud " + cod + " ya tiene responsable",
+                                    "Está a cargo de " + tecnico.getNombreCompleto() + ", " + area + ".", enlace, true));
+                        }
                     }
                 }
                 case DEVUELTA -> {

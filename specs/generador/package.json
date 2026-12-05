@@ -9,7 +9,6 @@
     "capturas": "node capturas.mjs && node capturas-extra.mjs",
     "diagramas": "node diagramas.mjs && python graficos.py",
     "informe": "node generar-informe.mjs",
-    "presentacion": "node presentacion.mjs",
     "final": "node generar-final.mjs"
   },
   "dependencies": {

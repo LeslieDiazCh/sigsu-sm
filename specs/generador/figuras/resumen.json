@@ -28,13 +28,14 @@
         "HU-09",
         "HU-10",
         "HU-11",
-        "HU-12"
+        "HU-12",
+        "HU-42"
       ],
-      "puntos": 24,
+      "puntos": 29,
       "prioridades": {
         "Must": 3,
         "Should": 3,
-        "Could": 0
+        "Could": 1
       }
     },
     {
@@ -51,12 +52,13 @@
         "HU-20",
         "HU-21",
         "HU-22",
-        "HU-23"
+        "HU-23",
+        "HU-41"
       ],
-      "puntos": 29,
+      "puntos": 34,
       "prioridades": {
         "Must": 7,
-        "Should": 4,
+        "Should": 5,
         "Could": 0
       }
     },

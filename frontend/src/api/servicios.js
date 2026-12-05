@@ -95,4 +95,6 @@ export const notificacionesApi = {
 
 export const asistenteApi = {
   preguntar: (mensaje, historial) => api.post('/asistente/mensajes', { mensaje, historial }),
+  /** HU-42: propone categoría, ambiente y urgencia desde un texto libre. No registra nada. */
+  clasificar: (texto) => api.post('/asistente/clasificar', { texto }),
 }

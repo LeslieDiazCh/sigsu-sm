@@ -4,7 +4,7 @@ import { Link, useLocation, useParams } from 'react-router-dom'
 import { solicitudesApi } from '../../api/servicios'
 import { Alerta, ErrorCarga, EsqueletoLista } from '../../components/ui/Estados'
 import { Ilustracion3D } from '../../components/ui/Ilustracion3D'
-import { InsigniaEstado } from '../../components/ui/Insignias'
+import { InsigniaEstado, InsigniaPrioridad } from '../../components/ui/Insignias'
 import { useCarga } from '../../hooks/useCarga'
 
 /** S-03 Solicitud registrada: código grande, estado y qué sigue. */
@@ -48,7 +48,16 @@ export function SolicitudRegistrada() {
       </div>
       <div className="fila" style={{ justifyContent: 'center' }}>
         <InsigniaEstado estado={s.estado} />
+        <InsigniaPrioridad prioridad={s.prioridad} />
       </div>
+      {s.estado === 'ASIGNADA' && s.tecnico ? (
+        <Alerta tipo="exito" titulo="Es urgente: ya tiene técnico">
+          La asignamos de inmediato a {s.tecnico.nombreCompleto}, de {s.area.nombre}. Plazo de atención: {s.prioridad.plazoHoras} h.
+          Te avisaremos cuando empiece la atención.
+        </Alerta>
+      ) : (
+        <p className="texto-suave">Un supervisor de {s.area.nombre} la revisará y le asignará un técnico. Te avisaremos cada cambio.</p>
+      )}
       {state?.fallidas > 0 && (
         <Alerta tipo="aviso">
           {state.fallidas} evidencia(s) no se pudieron adjuntar. Puedes agregarlas desde el detalle de la solicitud.

@@ -49,6 +49,7 @@ export const ACCIONES = {
   REGISTRAR: 'Registró la solicitud',
   EVALUAR: 'Inició la evaluación',
   ASIGNAR: 'Asignó un técnico',
+  ASIGNAR_AUTOMATICO: 'Asignación automática por urgencia',
   CERRAR: 'Cerró la solicitud',
   INICIAR: 'Inició la atención',
   DEVOLVER: 'Devolvió la solicitud al supervisor',

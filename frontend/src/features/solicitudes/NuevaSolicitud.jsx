@@ -1,7 +1,7 @@
-import { ArrowLeft, ArrowRight, CopyCheck, FileText, ImagePlus, Pencil, Send, X } from 'lucide-react'
+import { ArrowLeft, ArrowRight, CopyCheck, FileText, ImagePlus, Pencil, Send, Sparkles, X, Zap } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { catalogosApi, solicitudesApi } from '../../api/servicios'
+import { asistenteApi, catalogosApi, solicitudesApi } from '../../api/servicios'
 import { Encabezado } from '../../app/layouts/AppLayout'
 import { Boton } from '../../components/ui/Boton'
 import { CampoArea, CampoSelect, CampoTexto } from '../../components/ui/Campo'
@@ -41,6 +41,11 @@ export function NuevaSolicitud() {
   const [duplicadoDescartado, setDuplicadoDescartado] = useState(false)
   const [enviando, setEnviando] = useState(false)
   const [errorEnvio, setErrorEnvio] = useState(null)
+  // HU-42: "Cuéntanos qué pasa" → propuesta para llenar el formulario (el usuario la revisa antes de enviar).
+  const [textoLibre, setTextoLibre] = useState('')
+  const [errorTexto, setErrorTexto] = useState(null)
+  const [completando, setCompletando] = useState(false)
+  const [propuesta, setPropuesta] = useState(null)
   const inputArchivos = useRef(null)
   const titulo = useRef(null)
 
@@ -100,6 +105,46 @@ export function NuevaSolicitud() {
     const yaEsAlta = ['ALTA', 'URGENTE'].includes(categoria.prioridadSugerida?.codigo)
     return catalogos.prioridades.find((p) => p.codigo === (yaEsAlta ? 'URGENTE' : 'ALTA')) || categoria.prioridadSugerida
   }, [categoria, datos.impideUso, catalogos])
+  const esUrgente = prioridadSugerida?.codigo === 'URGENTE'
+  // Lo que pasaría al marcar "impide usar": ayuda a entender la regla antes de marcarla.
+  const siImpide = categoria && ['ALTA', 'URGENTE'].includes(categoria.prioridadSugerida?.codigo)
+    ? catalogos.prioridades.find((p) => p.codigo === 'URGENTE')
+    : null
+
+  const completarPorMi = async () => {
+    const texto = textoLibre.trim()
+    if (texto.length < 20 || texto.length > 500) {
+      setErrorTexto('Escribe entre 20 y 500 caracteres: qué falla y dónde.')
+      return
+    }
+    setErrorTexto(null)
+    setCompletando(true)
+    try {
+      const p = await asistenteApi.clasificar(texto)
+      if (!p.categoriaId || !catalogos.categorias.some((c) => c.id === p.categoriaId)) {
+        setPropuesta({ sinCategoria: true })
+        return
+      }
+      const u = p.ubicacion
+      setDatos((d) => ({
+        ...d,
+        categoriaId: p.categoriaId,
+        descripcion: p.descripcion || texto,
+        impideUso: p.impideUso,
+        sede: u ? String(u.sedeId) : d.sede,
+        edificio: u ? String(u.edificioId) : d.edificio,
+        piso: u ? String(u.pisoId) : d.piso,
+        ambiente: u ? String(u.ambienteId) : d.ambiente,
+        paso: 1,
+      }))
+      setErrores({})
+      setPropuesta({ motor: p.motor, conAmbiente: Boolean(u) })
+    } catch (e) {
+      setErrorTexto(e.message)
+    } finally {
+      setCompletando(false)
+    }
+  }
 
   const porArea = useMemo(() => {
     if (!catalogos) return []
@@ -124,6 +169,7 @@ export function NuevaSolicitud() {
   const irA = (n) => setDatos((d) => ({ ...d, paso: n }))
 
   const elegirCategoria = (id) => {
+    setPropuesta(null)
     setDatos((d) => ({ ...d, categoriaId: id, paso: 1 }))
   }
 
@@ -235,6 +281,30 @@ export function NuevaSolicitud() {
           ) : (
             <div className="pila pila--l">
               {errores.categoriaId && <Alerta tipo="error">{errores.categoriaId}</Alerta>}
+              <div className="completar-ia pila">
+                <CampoArea
+                  etiqueta="¿Apurado? Cuéntanos qué pasa"
+                  ayuda="Con tus palabras: qué falla y dónde. Llenamos el formulario por ti y tú lo revisas antes de enviarlo."
+                  placeholder="Ej.: El proyector del aula 205 del pabellón nuevo no prende y estoy en clase"
+                  maximo={500}
+                  rows={2}
+                  value={textoLibre}
+                  onChange={(e) => {
+                    setTextoLibre(e.target.value)
+                    if (errorTexto) setErrorTexto(null)
+                  }}
+                  error={errorTexto}
+                />
+                <div className="fila" style={{ gap: 12 }}>
+                  <Boton variante="secundario" icono={Sparkles} cargando={completando} textoCargando="Completando…" onClick={completarPorMi}>
+                    Completar por mí
+                  </Boton>
+                </div>
+                {propuesta?.sinCategoria && (
+                  <Alerta tipo="aviso">No pudimos identificar el tipo de ayuda. Elige la categoría en las tarjetas de abajo.</Alerta>
+                )}
+              </div>
+              <h3 className="grupo-area__titulo">O elige el tipo de ayuda</h3>
               {porArea.map(({ area, categorias }) => (
                 <div key={area.id}>
                   <h3 className="grupo-area__titulo">{area.nombre}</h3>
@@ -273,6 +343,12 @@ export function NuevaSolicitud() {
 
         {paso === 1 && categoria && (
           <div className="formulario">
+            {propuesta?.motor && (
+              <Alerta tipo="info" titulo="Completamos el formulario con lo que contaste">
+                Revisa la categoría, {propuesta.conAmbiente ? 'el ambiente' : 'elige el ambiente'} y la descripción antes de continuar.
+                {propuesta.motor === 'REGLAS' && ' (Propuesta hecha con palabras clave, sin inteligencia artificial.)'}
+              </Alerta>
+            )}
             <div className="fila" style={{ gap: 10 }}>
               <span className={`chip-categoria chip-categoria--${tonoDeArea(categoria.area.id)}`} aria-hidden>
                 <IconoCategoria icono={categoria.icono} />
@@ -364,7 +440,9 @@ export function NuevaSolicitud() {
               <span>
                 <strong>Impide usar el ambiente o trabajar</strong>
                 <span className="texto-suave texto-s" style={{ display: 'block' }}>
-                  La prioridad sugerida sube a Alta.
+                  {siImpide
+                    ? `Pasa a Urgente (${siImpide.plazoHoras} h) y se asigna de inmediato a un técnico.`
+                    : 'La prioridad sugerida sube a Alta.'}
                 </span>
               </span>
             </label>
@@ -469,6 +547,11 @@ export function NuevaSolicitud() {
                       Plazo de atención: {prioridadSugerida?.plazoHoras} h
                     </span>
                   </dd>
+                  {esUrgente && (
+                    <dd className="fila texto-s" style={{ gap: 6, marginTop: 6 }}>
+                      <Zap size={16} aria-hidden /> Al registrarla se asigna de inmediato al técnico disponible con menos carga.
+                    </dd>
+                  )}
                 </div>
               </div>
             </dl>

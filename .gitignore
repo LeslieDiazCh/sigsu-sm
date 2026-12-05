@@ -16,7 +16,6 @@ backend/target/
 
 # Herramientas locales
 .github/modernize/
-.claude/settings.local.json
 *.log
 
 # IDE y sistema

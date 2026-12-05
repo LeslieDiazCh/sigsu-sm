@@ -68,8 +68,7 @@ taller_web/
 ├── docker-compose.yml       MySQL + Mailpit para desarrollo
 ├── infra/                   configuración de Prometheus, k6, etc. (Fase 6)
 ├── .github/workflows/       pipeline CI/CD
-├── .env.example             variables de entorno (sin valores reales)
-└── CLAUDE.md
+└── .env.example             variables de entorno (sin valores reales)
 ```
 
 ### 4.1 Backend: módulos con capas dentro

@@ -117,3 +117,25 @@ Característica: EP-03 Gestión y atención de solicitudes
     Cuando se ejecuta la revisión automática
     Entonces la solicitud pasa a "Cerrada" con motivo cierre automático
     Y el solicitante recibe un aviso
+
+  @HU-41
+  Escenario: Asignación inmediata de una falla urgente
+    Dado que el área Soporte Informático tiene dos técnicos activos con distinta carga
+    Cuando una docente registra una solicitud de proyector que impide dictar la clase
+    Entonces la solicitud queda "Asignada" al técnico con menos carga
+    Y el historial muestra "Asignación automática por urgencia" hecha por el sistema
+    Y el técnico recibe un aviso con la fecha límite de 2 horas
+
+  @HU-41
+  Escenario: Urgencia sin técnicos disponibles
+    Dado que el área responsable no tiene técnicos activos
+    Cuando se registra una solicitud urgente de esa área
+    Entonces la solicitud queda "Registrada"
+    Y los supervisores del área reciben un aviso de solicitud urgente
+
+  @HU-41
+  Escenario: Una solicitud no urgente sigue el flujo normal
+    Dado que un estudiante registra una solicitud de prioridad Alta
+    Cuando el sistema la guarda
+    Entonces la solicitud queda "Registrada" sin técnico
+    Y espera la evaluación del supervisor

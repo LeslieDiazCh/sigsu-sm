@@ -21,8 +21,8 @@ const URL_APP = 'https://sigsu-sm.vercel.app'
 const URL_API = 'https://sigsu-sm-api.onrender.com'
 const REPOSITORIO = 'https://github.com/LeslieDiazCh/sigsu-sm'
 
-const PRUEBAS_BACKEND = 58
-const PRUEBAS_FRONTEND = 34
+const PRUEBAS_BACKEND = 69
+const PRUEBAS_FRONTEND = 37
 const TOTAL_PRUEBAS = PRUEBAS_BACKEND + PRUEBAS_FRONTEND
 const escenarios = historias.reduce((a, h) => a + h.escenarios.length, 0)
 
@@ -47,11 +47,11 @@ const guardar = (nombre, hijos) => guardarDocx(join(DOCS, nombre), hijos)
 
 // Datos compartidos por varios documentos
 const tiposDePrueba = [
-  ['Unitarias (backend)', 'JUnit 5 y AssertJ', '27', 'Máquina de estados, plazos, días hábiles y límite de intentos'],
-  ['Integración y API (backend)', 'Spring Boot Test, MockMvc y Testcontainers (MySQL 8.4)', '28', 'Inicio de sesión, correos de seguridad, flujo de 6 estados, permisos, evidencias, ubicaciones y asistente'],
+  ['Unitarias (backend)', 'JUnit 5 y AssertJ', '31', 'Máquina de estados, plazos, días hábiles, límite de intentos y reglas de la propuesta sin IA'],
+  ['Integración y API (backend)', 'Spring Boot Test, MockMvc y Testcontainers (MySQL 8.4)', '35', 'Inicio de sesión, correos de seguridad, flujo de 6 estados, permisos, evidencias, ubicaciones, urgencias con asignación inmediata, propuesta con IA y asistente'],
   ['Seguridad de la API', 'MockMvc con Spring Security', '3', 'Token CSRF y cabeceras de seguridad'],
   ['Unitarias (frontend)', 'Vitest', '21', 'Validaciones del cliente y cliente HTTP'],
-  ['Componentes (frontend)', 'Vitest y Testing Library', '13', 'Campo de formulario, inicio de sesión, registro en dos pasos y asistente'],
+  ['Componentes (frontend)', 'Vitest y Testing Library', '16', 'Campo de formulario, inicio de sesión, registro en dos pasos, Completar por mí y asistente'],
 ]
 const cargaYEstres = [
   ['Carga (uso esperado)', '30 durante 2 minutos', '12 692', '72', '140 ms', '284 ms', '0'],
@@ -664,7 +664,7 @@ async function inf02() {
     p('La forma de trabajo fue la del desarrollo dirigido por especificaciones: ninguna funcionalidad se programó sin su historia de usuario y sus escenarios Dado/Cuando/Entonces, y cada cambio a una historia aprobada se propuso antes de implementarse.'),
 
     h1('7. Especificación'),
-    p(`La especificación tiene ${epicas.length} épicas, ${historias.length} historias de usuario priorizadas con MoSCoW y ${escenarios} escenarios BDD escritos en Gherkin. Durante las Fases III y IV se agregó la historia HU-40 (asistente) y se ampliaron HU-25 y HU-26 para que las alertas lleguen también por correo; en ambos casos se actualizó primero la especificación y después el código. El detalle está en ESP-01 a ESP-08.`),
+    p(`La especificación tiene ${epicas.length} épicas, ${historias.length} historias de usuario priorizadas con MoSCoW y ${escenarios} escenarios BDD escritos en Gherkin. Durante las Fases III y IV se agregaron las historias HU-40 (asistente), HU-41 (asignación inmediata de urgencias) y HU-42 (completar la solicitud con IA) y se ampliaron HU-25 y HU-26 para que las alertas lleguen también por correo; en ambos casos se actualizó primero la especificación y después el código. El detalle está en ESP-01 a ESP-08.`),
     ...tablaN('Épicas', ['Épica', 'Módulo del enunciado', 'HU'],
       epicas.map((e) => [`${e.id} ${e.nombre}`, e.modulo, String(historias.filter((h) => h.epica === e.id).length)]), [40, 48, 12]),
     ...figura(DG('gr-01-historias-prioridad'), 560, 'Historias de usuario por épica y prioridad'),
